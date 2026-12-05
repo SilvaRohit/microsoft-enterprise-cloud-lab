@@ -10,7 +10,7 @@ This lab uses a personal Microsoft Entra ID Free tenant to model two workforce i
 
 - Create dedicated workforce test identities and use separate accounts for administration.
 - Use an assigned security group to control access to Microsoft Authenticator and apply a FIDO2 pilot profile.
-- Enroll passwordless phone sign-in and a device-bound Microsoft Authenticator passkey.
+- Enroll passwordless phone sign-in, a device-bound Microsoft Authenticator passkey, and a synced iCloud Keychain passkey.
 - Compare password-based MFA, passwordless authentication, and phishing-resistant authentication.
 - Validate each sign-in method using the authentication steps and outcome recorded by Entra.
 - Explore how local verification, such as Touch ID, works in a supported passkey flow.
@@ -48,6 +48,7 @@ This lab applies least privilege by using standard accounts for testing and sepa
 | Test users | Finance User and Procurement User |
 | Browser and desktop | Chrome on macOS, with a new Incognito session for each test |
 | Mobile authenticator | Microsoft Authenticator on iPhone |
+| Passkey providers | Microsoft Authenticator on iOS and iCloud Keychain on macOS |
 | Test portals | Microsoft My Apps and My Sign-ins |
 | Evidence | Entra admin center, user Security info, and interactive sign-in logs |
 
@@ -126,9 +127,11 @@ Open **Entra ID → Authentication methods → Policies → Passkey (FIDO2)**. T
 | Default passkey profile | All users | Device-bound and synced | No | No |
 | `Authenticator-Passkey-Pilot` | `SG-Passwordless-Pilot` | Device-bound | No | Yes |
 
-Entra evaluates applicable profiles independently. If a pilot user is covered by both assignments, a passkey can qualify under either profile. The pilot screenshot shows that key restrictions are enabled. Use the profile’s detail view to verify its actual allow or block list of Authenticator Attestation Globally Unique Identifiers (AAGUIDs). With attestation off, those identifiers have limited value for verifying device provenance. [Profile evaluation and key restrictions](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2#passkey-profiles)
+Entra evaluates applicable profiles independently. If a pilot user is covered by both assignments, a passkey can qualify under either profile. Of the two configured profiles, the **Default passkey profile** allows the synced credential type used by iCloud Keychain. [How Entra evaluates profile assignments](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2#apply-a-passkey-profile-to-a-targeted-group)
 
-#### Register the Procurement passkey
+The pilot screenshot shows that key restrictions are enabled. Use the profile’s detail view to verify its actual allow or block list of Authenticator Attestation Globally Unique Identifiers (AAGUIDs). With attestation off, those identifiers have limited value for verifying device provenance. [Passkey profile settings](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2#passkey-profiles)
+
+#### Register the device-bound Authenticator passkey
 
 1. Open [Security info](https://mysignins.microsoft.com/security-info) as Procurement User and complete MFA.
 2. Select **Add sign-in method → Passkey in Microsoft Authenticator**.
@@ -137,6 +140,15 @@ Entra evaluates applicable profiles independently. If a pilot user is covered by
 5. For a fresh sign-in, choose **Face, fingerprint, PIN or security key** under **Other ways to sign in**. When testing from the Mac with the iPhone passkey, follow the browser’s cross-device prompt and scan the QR code with the iPhone Camera. Select the Authenticator passkey and verify on the iPhone. Record the result in the matching Entra sign-in event.
 
 [Register an Authenticator passkey](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-register-passkey-authenticator) · [Sign in with an Authenticator passkey](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-sign-in-passkey-authenticator)
+
+#### Register the synced iCloud Keychain passkey on macOS
+
+1. With iCloud Keychain enabled on the Mac, open [Security info](https://mysignins.microsoft.com/security-info) as Procurement User and complete MFA.
+2. Select **Add sign-in method → Passkey**. In the browser or macOS prompt, save the credential to **Apple Passwords (iCloud Keychain)** and complete local verification.
+3. In **Security info**, confirm that **Passkey (Synced)** appears with **iCloud Keychain**.
+4. For a fresh sign-in on the Mac, select the Procurement passkey from iCloud Keychain and complete the Mac’s verification prompt. Record the selected credential and the matching Entra sign-in event for §7.
+
+[Register a synced Entra passkey](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-register-passkey) · [Sign in with a synced Entra passkey](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-sign-in-passkey) · [Use a passkey on Mac](https://support.apple.com/en-au/guide/passwords/mchl4af65d1a/2.0/mac/26)
 
 #### Passkey sign-in and local verification
 
@@ -158,7 +170,7 @@ sequenceDiagram
     E-->>B: Complete sign-in
 ```
 
-The passkey authenticator verifies the user locally with a PIN or biometric before signing. Entra verifies the signed assertion using the registered public key. For the device-bound Authenticator passkey, verification happens on the iPhone even when sign-in starts on the Mac. The separate Touch ID test in §7 uses a supported passkey available on the Mac. [Entra passkey flow](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passkeys-fido2) · [Cross-device sign-in on iOS](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-sign-in-passkey-authenticator#cross-device-authentication-ios) · [WebAuthn specification](https://www.w3.org/TR/webauthn-3/)
+Touch ID can verify the user locally when the synced iCloud Keychain passkey is selected on a supported Mac. For the device-bound Authenticator passkey, the iPhone verifies the user even when sign-in starts on the Mac. In both cases, Entra verifies the signed assertion using the credential’s registered public key. [Use a passkey on Mac](https://support.apple.com/en-au/guide/passwords/mchl4af65d1a/2.0/mac/26) · [Cross-device sign-in on iOS](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-sign-in-passkey-authenticator#cross-device-authentication-ios) · [Entra passkey flow](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passkeys-fido2)
 
 ## 6. Authentication Method Comparison
 
@@ -173,7 +185,7 @@ The passkey authenticator verifies the user locally with a PIN or biometric befo
 | Password + Authenticator push | The user enters a password and approves a number-matched prompt. | No | Yes | No | Workforce MFA during migration. Number matching reduces accidental approval and push fatigue. |
 | Authenticator passwordless phone sign-in | The user matches the number on a registered phone and verifies with a PIN or biometric. | Yes | Yes | No | Removes account password entry. The request can still be socially engineered. |
 | Device-bound FIDO2 passkey in Authenticator | The phone unlocks the credential after local verification and signs a WebAuthn challenge. | Yes | Yes | Yes | Phishing-resistant workforce sign-in. Plan for device replacement and re-enrollment. |
-| Synced FIDO2 passkey | A supported passkey provider makes the credential available across the user’s devices. | Yes | Yes | Yes | Convenient across devices. Assurance depends on the provider’s sync and recovery controls. |
+| Synced FIDO2 passkey | A provider such as iCloud Keychain makes the credential available across the user’s approved devices. | Yes | Yes | Yes | Convenient across devices. Assurance depends on the provider’s sync and recovery controls. |
 | FIDO2 hardware security key | The user presents the physical key and verifies locally, typically with a key PIN. | Yes | Yes | Yes | Suited to privileged accounts and controlled rollouts. Plan for issuance and spares. |
 | Windows Hello for Business | A PIN or biometric unlocks the Windows device-bound key. | Yes | Yes | Yes | Suited to managed Windows endpoints. Requires device provisioning. |
 | Entra certificate-based authentication (CBA) | The user proves possession of the private key for an X.509 certificate, such as with a PIN-protected smart card. | Yes | With multifactor binding | With multifactor binding | Suited to organizations with a public key infrastructure, certificate issuance, and revocation processes. |
@@ -198,7 +210,7 @@ The passkey authenticator verifies the user locally with a PIN or biometric befo
 | [`04.1-fido2-policy.png`](../screenshots/identity/04.1-fido2-policy.png) | Self-service setup is allowed. The two profile rows show passkey types, attestation settings, and key restriction status. |
 | [`04.2-fido2-policy.png`](../screenshots/identity/04.2-fido2-policy.png) | The default profile is included for All users and the named pilot profile is included for the pilot group. |
 | [`05.1-registered-authentication-methods.png`](../screenshots/identity/05.1-registered-authentication-methods.png) | Finance User has registered Authenticator passwordless sign-in on iPhone. |
-| [`05.2-registered-authentication-methods.png`](../screenshots/identity/05.2-registered-authentication-methods.png) | Procurement User has registered Authenticator passwordless sign-in and an Authenticator device-bound passkey on iOS. |
+| [`05.2-registered-authentication-methods.png`](../screenshots/identity/05.2-registered-authentication-methods.png) | Procurement User has Authenticator passwordless phone sign-in, **Passkey (Synced)** in iCloud Keychain, and **Passkey (Device bound)** in Microsoft Authenticator on iOS. |
 | [`06-signin-logs.png`](../screenshots/identity/06-signin-logs.png) | The interactive event list shows successful sign-ins for both users and one interrupted Finance event. Open an individual event to determine the method and outcome of each authentication step. |
 
 Crop or redact real account addresses, tenant details, object IDs, and sign-in request IDs from public captures. Preserve the test-user aliases, policy selections, authentication method labels, and results.
@@ -211,7 +223,7 @@ Crop or redact real account addresses, tenant details, object IDs, and sign-in r
 | Finance User — password plus Authenticator push | A fresh sign-in that prompts for MFA shows successful password and Authenticator push steps. | Method confirmation pending |
 | Finance User — passwordless phone sign-in | The browser completes sign-in using the number-matched phone request. Authentication Details identifies Authenticator phone sign-in. | Enrolled. Method confirmation pending. |
 | Procurement User — device-bound Authenticator passkey | Authentication Details shows a successful passkey or FIDO2 step for the interactive sign-in. | Enrolled. Method confirmation pending. |
-| Mac Touch ID with a supported passkey | A redacted Mac prompt shows Touch ID as local verification. A matching Entra event records the successful passkey sign-in. | Planned |
+| Procurement User — synced iCloud Keychain passkey on macOS | Record the iCloud Keychain credential selection and capture the matching successful passkey step in **Authentication Details**. Capture the Mac Touch ID prompt if used. | Enrolled. Method confirmation pending. |
 | Pilot-only FIDO2 scope, if introduced | After narrowing the broad assignment, the pilot test user can register an allowed passkey. A test user outside the scope is ineligible. | Optional follow-up |
 
 ### 7.3 Record a sign-in result
@@ -230,6 +242,7 @@ Crop or redact real account addresses, tenant details, object IDs, and sign-in r
 | Authenticator phone sign-in is unavailable | Confirm the user’s pilot membership, the **Any** mode, and registration of the iPhone for the account’s tenant. Open Authenticator to check for a pending request from the current test. |
 | Passkey registration is unavailable | Check that FIDO2 is enabled, self-service setup is allowed, and at least one applicable profile allows the provider and key type. Repeat MFA if the registration window has expired. |
 | The browser cannot use the iPhone passkey | Verify that the passkey is available in Authenticator and that the client supports cross-device sign-in. For a laptop-to-phone flow, check Bluetooth and internet access on both devices. |
+| The Mac does not offer the synced passkey | Check that iCloud Keychain is enabled and the Procurement passkey is available on the Mac. If the browser offers multiple providers, select Apple Passwords. |
 | An event is interrupted or the method is missing | Open the individual event and inspect the error or result detail. Allow the authentication steps to finish populating, then retry the intended method in a fresh session if needed. |
 
 [Phone sign-in troubleshooting](https://learn.microsoft.com/en-us/entra/identity/authentication/howto-authentication-passwordless-phone#known-issues) · [Passkey troubleshooting](https://learn.microsoft.com/en-us/entra/identity/authentication/passkey-faq) · [Cross-device sign-in](https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-sign-in-passkey-authenticator)
