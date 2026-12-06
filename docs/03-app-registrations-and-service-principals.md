@@ -79,7 +79,7 @@ Entra ID → App registrations → New registration
 
 A redirect URI is not required for the client credentials flow.
 
-![Application Registration](../screenshots/integration/01-App-registration-overview.png)
+![Application Registration](../screenshots/integration/lab03-01-App-registration-overview.png)
 
 ### 4.2 Service Principal Verification
 
@@ -89,7 +89,7 @@ Entra ID → Enterprise applications → All applications
 
 Verified the service principal associated with the application registration.
 
-![Enterprise Application](../screenshots/integration/02-Enterprise-app-overview.png)
+![Enterprise Application](../screenshots/integration/lab03-02-Enterprise-app-overview.png)
 
 The application object defines the application configuration, while the service principal represents its identity within the tenant.
 
@@ -107,7 +107,7 @@ Configured:
 
 Granted administrator consent for Default Directory.
 
-![Microsoft Graph API Permissions](../screenshots/integration/03-MicrosoftGraph-API-Permission.png)
+![Microsoft Graph API Permissions](../screenshots/integration/lab03-03-MicrosoftGraph-API-Permission.png)
 
 Configured permissions do not become effective application permissions until the required consent is granted.
 
@@ -119,7 +119,7 @@ App registrations → Certificates & secrets → Client secrets
 
 Created a client secret and recorded its value securely.
 
-![Client Secret Metadata](../screenshots/integration/04-Client-Secret-Metadata.png)
+![Client Secret Metadata](../screenshots/integration/lab03-04-Client-Secret-Metadata.png)
 
 The secret value is the authentication credential. The secret ID is only its identifier.
 
@@ -157,7 +157,7 @@ Display token metadata without exposing the access token:
 echo "$TOKEN_RESPONSE" | jq 'del(.access_token)'
 ```
 
-![Successful OAuth Token Response](../screenshots/integration/05-Successful-Oath-Secret-Token-Response.png)
+![Successful OAuth Token Response](../screenshots/integration/lab03-05-Successful-Oath-Secret-Token-Response.png)
 
 Extract the access token:
 
@@ -176,7 +176,7 @@ curl -s \
 
 Successfully retrieved directory user information using the granted `User.Read.All` application permission.
 
-![Microsoft Graph Directory Users](../screenshots/integration/06-GraphAPI-Response-Showing-Users.png)
+![Microsoft Graph Directory Users](../screenshots/integration/lab03-06-GraphAPI-Response-Showing-Users.png)
 
 Larger directories may require pagination using `@odata.nextLink`.
 
@@ -198,7 +198,7 @@ Authorization_RequestDenied
 Insufficient privileges to complete the operation.
 ```
 
-![Least Privilege Validation](../screenshots/integration/07-principle-of-least-privilege-test.png)
+![Least Privilege Validation](../screenshots/integration/lab03-07-principle-of-least-privilege-test.png)
 
 Successful authentication does not automatically authorize access to every API resource.
 
@@ -210,7 +210,7 @@ Entra ID → Monitoring & health → Sign-in logs → Service principal sign-ins
 
 Reviewed application authentication activity and available sign-in information.
 
-![Service Principal Sign-in Logs](../screenshots/integration/08-sevice-principle-signin-logs.png)
+![Service Principal Sign-in Logs](../screenshots/integration/lab03-08-sevice-principle-signin-logs.png)
 
 ## 5. Implementation — Certificate Authentication
 
@@ -258,7 +258,7 @@ App registrations → Certificates & secrets → Certificates
 
 Uploaded `enterprise-lab.crt` and verified certificate metadata.
 
-![Certificate Registration](../screenshots/integration/09-Certificate-Metada.png)
+![Certificate Registration](../screenshots/integration/lab03-09-Certificate-Metada.png)
 
 The private key is never uploaded to Microsoft Entra ID.
 
@@ -334,7 +334,7 @@ Certificate authentication successful
 HTTP Status: 200
 ```
 
-![Successful Certificate Authentication](../screenshots/integration/10-Successful-Certificate-Token-Response.png)
+![Successful Certificate Authentication](../screenshots/integration/lab03-10-Successful-Certificate-Token-Response.png)
 
 The application successfully accessed Microsoft Graph without using the client secret.
 
