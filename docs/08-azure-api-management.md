@@ -22,6 +22,58 @@ The objective is to provide controlled API access without exposing backend crede
 
 ## 2. Solution Architecture
 
+## 2. Solution Architecture
+
+```mermaid
+flowchart TD
+    Client["External Application / API Consumer"]
+    Entra["Microsoft Entra ID<br/>OAuth 2.0 and Application Roles"]
+
+    Client <-->|Client Credentials / Access Token| Entra
+
+    subgraph APIM["Azure API Management"]
+        Gateway["API Gateway"]
+        JWT["JWT and Application Role Validation"]
+        Subscription["Subscription Key Validation"]
+        Rate["Rate Limiting"]
+        MI["System-Assigned Managed Identity"]
+        Secret["Secret Named Value<br/>Dolibarr API Key"]
+
+        Gateway --> Subscription
+        Subscription --> JWT
+        JWT --> Rate
+        Rate --> MI
+        MI --> Secret
+    end
+
+    Client -->|Bearer Token + Subscription Key| Gateway
+    MI <-->|Backend Access Token| Entra
+
+    subgraph AppService["Azure App Service"]
+        Auth["Easy Auth<br/>Allowed Client Applications"]
+        ERP["Dolibarr ERP REST API"]
+        Auth --> ERP
+    end
+
+    Secret -->|Managed Identity Token + API Key| Auth
+    Client -.->|Direct Backend Access Restricted| Auth
+
+    Employee["Authorized Employee"]
+    Employee <-->|Interactive Authentication| Entra
+    Employee -->|Browser Access| Auth
+
+    subgraph VNet["Azure Virtual Network - 10.0.0.0/16"]
+        Integration["App Service Integration Subnet<br/>10.0.1.0/27"]
+        DB["Azure MySQL Flexible Server<br/>Private Subnet - 10.0.2.0/27"]
+        Integration --> DB
+    end
+
+    ERP --> Integration
+
+    Monitor["Azure Monitor<br/>Requests, Response Codes, Latency"]
+    Gateway -.-> Monitor
+```
+
 ![Secure ERP API Integration Architecture](../diagrams/integration/lab08-secure-erp-api-integration.png)
 
 ### Authentication and Request Flow
