@@ -20,7 +20,6 @@ The objective is to provide controlled API access without exposing backend crede
 - Microsoft Graph PowerShell
 - Azure Monitor
 
-## 2. Solution Architecture
 
 ## 2. Solution Architecture
 
@@ -74,7 +73,6 @@ flowchart TD
     Gateway -.-> Monitor
 ```
 
-![Secure ERP API Integration Architecture](../diagrams/integration/lab08-secure-erp-api-integration.png)
 
 ### Authentication and Request Flow
 
