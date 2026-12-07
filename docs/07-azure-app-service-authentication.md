@@ -53,7 +53,11 @@ Microsoft Entra ID was configured as the identity provider for the existing Doli
 | Unauthenticated Requests | HTTP 302 Redirect |
 | Token Store | Enabled |
 
-![App Service Authentication](../screenshots/integration/lab07-01-app-service-authentication.png)
+![App Service Authentication Configuration 1](../screenshots/integration/lab07-01.1-app-service-authentication.png)
+
+![App Service Authentication Configuration 2](../screenshots/integration/lab07-01.2-app-service-authentication.png)
+
+![App Service Authentication Configuration 3](../screenshots/integration/lab07-01.3-app-service-authentication.png)
 
 ### 4.2 Application Registration
 
@@ -77,7 +81,9 @@ User assignment was enabled to restrict access to authorized employees.
 
 The Finance test user was assigned directly to the enterprise application, while the Procurement test user remained unassigned.
 
-![Enterprise Application Assignment](../screenshots/integration/lab07-04-enterprise-app-assignment.png)
+![Enterprise Application Assignment Configuration](../screenshots/integration/lab07-04.1-enterprise-app-assignment.png)
+
+![Enterprise Application User Assignment](../screenshots/integration/lab07-04.2-enterprise-app-assignment.png)
 
 ### 4.5 Authorized Access Validation
 
