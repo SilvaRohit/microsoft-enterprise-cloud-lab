@@ -574,43 +574,285 @@ The APIM policy was updated to use the v2.0 OpenID configuration endpoint and th
 
 This highlights the importance of validating actual token claims rather than assuming the token format.
 
-## 14. End-to-End Business Integration Demo
+## 14. End-to-End ERP Business Integration
 
-A product can be created in Dolibarr and retrieved through the secured API gateway.
+The integration was extended beyond product retrieval to support a complete ERP business workflow covering procurement, inventory, sales, invoicing and payments.
 
-```bash
-curl -fsS "$APIM_URL/erp/products" \
-  -H "Authorization: Bearer $ERP_ACCESS_TOKEN" \
-  -H "Ocp-Apim-Subscription-Key: $APIM_KEY" |
-  jq '.[] | {id, ref, label, price}'
+A sample IT equipment distribution business was configured in Dolibarr to demonstrate practical enterprise application integration.
+
+### 14.1 Business Scenario
+
+| Entity | Details |
+|---|---|
+| Company | Tecero Tech |
+| Vendor | IT Distribution Co., Ltd. |
+| Customer | Apex Business Solutions Co., Ltd. |
+| Product | Dell Latitude 5450 Business Laptop |
+| Product reference | IT-LAP-001 |
+| Warehouse | Bangkok Main Warehouse |
+| Unit purchase price | USD 850 |
+| Unit selling price | USD 1,200 |
+| Purchased quantity | 10 |
+| Sold quantity | 3 |
+
+### 14.2 Business Process Flow
+
+```mermaid
+flowchart TD
+    Vendor["Vendor"]
+    PO["Purchase Order"]
+    Reception["Product Reception"]
+    Stock["Warehouse / Inventory"]
+    VI["Vendor Invoice"]
+    VP["Vendor Payment"]
+
+    Vendor --> PO
+    PO --> Reception
+    Reception --> Stock
+    PO --> VI
+    VI --> VP
+
+    Customer["Customer"]
+    Proposal["Commercial Proposal"]
+    SO["Sales Order"]
+    Shipment["Shipment"]
+    CI["Customer Invoice"]
+    CP["Customer Payment"]
+
+    Customer --> Proposal
+    Proposal --> SO
+    SO --> Shipment
+    Stock --> Shipment
+    SO --> CI
+    CI --> CP
+
+    VP --> Bank["Business Bank Account"]
+    CP --> Bank
 ```
 
-Example response:
+The business scenario covers two primary ERP processes:
 
-```json
-{
-  "id": "1",
-  "ref": "DEMO-001",
-  "label": "Enterprise Laptop",
-  "price": "1200.00000000"
-}
+**Procure-to-Pay**
+
+- Vendor and product management.
+- Purchase order creation.
+- Product reception and inventory management.
+- Vendor invoice processing.
+- Vendor payment recording.
+
+**Order-to-Cash**
+
+- Customer and contact management.
+- Commercial proposal creation.
+- Sales order processing.
+- Product shipment.
+- Customer invoice generation.
+- Customer payment recording.
+
+### 14.3 Business Transaction Summary
+
+The following values represent the expected financial and inventory results of the demonstration scenario.
+
+| Business metric | Value |
+|---|---:|
+| Total procurement cost | USD 8,500 |
+| Sales revenue | USD 3,600 |
+| Cost of goods sold | USD 2,550 |
+| Gross profit | USD 1,050 |
+| Gross profit margin | 29.17% |
+| Remaining inventory | 7 units |
+| Remaining inventory value | USD 5,950 |
+| Opening bank balance | USD 20,000 |
+| Expected closing bank balance | USD 15,100 |
+
+The business records provide meaningful sample data for external application integration and API testing.
+
+### 14.4 Expanded API Operations
+
+The existing Azure API Management gateway was extended to expose ten read-only ERP API operations.
+
+| Operation | Method | Gateway endpoint |
+|---|---|---|
+| Get Products | GET | /erp/products |
+| Get Customers and Vendors | GET | /erp/thirdparties |
+| Get Contacts | GET | /erp/contacts |
+| Get Commercial Proposals | GET | /erp/proposals |
+| Get Sales Orders | GET | /erp/orders |
+| Get Customer Invoices | GET | /erp/invoices |
+| Get Warehouses | GET | /erp/warehouses |
+| Get Shipments | GET | /erp/shipments |
+| Get Vendor Orders | GET | /erp/supplierorders |
+| Get Vendor Invoices | GET | /erp/supplierinvoices |
+
+The existing `api.integration` service account was extended with the required read permissions for the relevant ERP modules.
+
+All operations reuse the existing API-level security configuration:
+
+- OAuth 2.0 JWT validation.
+- Application role authorization.
+- Subscription key validation.
+- Rate limiting.
+- Managed identity authentication.
+- Backend API key injection.
+
+No additional API gateway, application registration or managed identity was required.
+
+![Expanded ERP API Operations](../screenshots/integration/lab08-26-apim-erp-api-operations.png)
+
+### 14.5 Postman Integration
+
+Postman was configured as an external API consumer to validate the secured ERP integration using OAuth 2.0 Client Credentials.
+
+**Collection:** Dolibarr ERP API Integration
+
+#### Collection Variables
+
+| Variable | Purpose |
+|---|---|
+| base_url | Azure API Management gateway URL |
+| tenant_id | Microsoft Entra tenant identifier |
+| client_id | External API client application identifier |
+| client_secret | External application credential |
+| subscription_key | APIM subscription credential |
+| scope | ERP API application resource scope |
+
+Sensitive credentials were stored using Postman Vault references.
+
+![Postman OAuth Configuration Variables](../screenshots/integration/lab08-27-postman-oauth-configuration.png)
+
+#### OAuth 2.0 Configuration
+
+| Setting | Value |
+|---|---|
+| Authorization type | OAuth 2.0 |
+| Grant type | Client Credentials |
+| Token endpoint | Microsoft Entra ID v2.0 |
+| Scope | api://ERP-APPLICATION-ID/.default |
+| Client authentication | Send client credentials in body |
+| Authorization header | Bearer access token |
+
+Access token endpoint:
+
+```text
+https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
 ```
 
-This demonstrates a practical business integration where an external application retrieves ERP product information without directly managing backend credentials.
+The `/.default` scope is required for the client credentials grant and requests the application permissions previously granted to the external API client.
+
+#### API Request Configuration
+
+Gateway URL:
+
+```text
+https://apim-tecero-erp.azure-api.net
+```
+
+Example request:
+
+```http
+GET /erp/proposals
+Authorization: Bearer <ACCESS-TOKEN>
+Ocp-Apim-Subscription-Key: <SUBSCRIPTION-KEY>
+Accept: application/json
+```
+
+Postman authenticates to Microsoft Entra ID and obtains an OAuth access token before submitting requests to APIM.
+
+APIM validates the external application credentials and handles backend authentication independently.
+
+The external application does not require access to the Dolibarr API key.
+
+### 14.6 API Testing Results
+
+The ERP business workflow was tested through Postman using the existing secured API gateway.
+
+The following screenshot demonstrates a successful commercial proposal API response.
+
+![Successful ERP API Response in Postman](../screenshots/integration/lab08-28-postman-successful-erp-api-response.png)
+
+| Test | Observed result |
+|---|---|
+| API endpoint | GET /erp/proposals |
+| HTTP response | 200 OK |
+| Response format | JSON |
+| Response duration | 432 ms |
+| Response size | 2.2 KB |
+| Proposal reference | PR2612-0001 |
+| Proposal total | USD 3,600 |
+
+Product and third-party retrieval were also successfully tested through Postman.
+
+The expanded operations allow external applications to retrieve business information across procurement, inventory, sales and finance through a centralized API gateway.
+
+### 14.7 Performance Monitoring
+
+Azure Monitor was used to review API gateway and backend request performance following the ERP integration tests.
+
+![ERP API Performance Monitoring](../screenshots/integration/lab08-29-apim-erp-performance-monitoring.png)
+
+| Metric | Observed average |
+|---|---:|
+| Backend request duration | 507.27 ms |
+| Overall gateway request duration | 554.70 ms |
+| Difference between average durations | 47.43 ms |
+
+These measurements were collected during a one-hour monitoring window in the lab environment.
+
+The difference between the average durations provides an approximate indication of additional gateway processing time. It is not a formal performance benchmark or a measurement of maximum production capacity.
+
+### 14.8 Additional Troubleshooting
+
+| Issue | Resolution |
+|---|---|
+| AADSTS1002012: Invalid scope | Append `/.default` to the ERP application ID URI when using Client Credentials. |
+| HTTP 404 | Configure the corresponding API operation and verify the gateway path. |
+| Missing ERP data access | Enable the relevant Dolibarr module and service account permissions. |
+| Direct browser API access rejected | Supply the required API authentication credentials through an authorized API client. |
+| Expired access token | Request a new OAuth access token from Microsoft Entra ID. |
+
+### 14.9 Business Integration Outcome
+
+The completed integration demonstrates how an existing ERP application can expose business data securely to external systems without distributing backend credentials.
+
+Potential integration use cases include:
+
+- Inventory and warehouse management applications.
+- Customer relationship management systems.
+- Procurement and supplier management platforms.
+- Financial reporting and business intelligence dashboards.
+- Automated business workflows.
+- External enterprise applications.
+
+The current implementation exposes read-only business operations. Write operations require additional authorization controls and service account permissions.
 
 ## 15. Future Improvements
 
 - Integrate APIM secret named values with Azure Key Vault.
+- Implement separate read and write application roles.
+- Introduce automated API regression testing.
+- Implement business process automation using Azure Logic Apps.
+- Integrate ERP data with business intelligence and reporting platforms.
 - Automate infrastructure deployment using Terraform.
-- Implement business workflows using Azure Logic Apps.
-- Strengthen backend isolation using private networking where supported.
-- Separate frontend and backend API audiences and enforce explicit client identity restrictions.
+- Strengthen backend isolation using private networking.
+- Separate frontend and backend API audiences.
 - Implement centralized logging, alerting and API lifecycle management.
 
 ## 16. Conclusion
 
-This lab demonstrates how Azure API Management and Microsoft Entra ID can be integrated with an existing enterprise ERP application.
+This lab demonstrates the secure integration of an enterprise ERP application using Microsoft Azure and Microsoft Entra ID.
 
-The solution combines OAuth authentication, application roles, managed identity, subscription-based access control, backend credential management, rate limiting and monitoring.
+The solution combines:
 
-The architecture provides a foundation for secure integrations between ERP systems, internal business applications and external cloud services.
+- Azure App Service and private database networking.
+- Microsoft Entra ID and OAuth 2.0 Client Credentials.
+- Application role-based authorization.
+- Azure API Management.
+- Managed identity and backend credential management.
+- API security policies and rate limiting.
+- ERP procurement, inventory, sales and financial workflows.
+- REST API testing using cURL and Postman.
+- Azure Monitor performance monitoring.
+
+The implementation demonstrates both cloud infrastructure capabilities and practical enterprise business application integration.
+
+It provides a foundation for securely connecting ERP systems with internal applications, external platforms and cloud-based services.

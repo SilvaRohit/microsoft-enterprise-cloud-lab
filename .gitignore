@@ -40,3 +40,9 @@ venv/
 # Private evidence
 screenshots/private/
 configs/private/
+
+employee-directory.csv
+
+*.pfx
+*.key
+powershell-directory-report.csv
