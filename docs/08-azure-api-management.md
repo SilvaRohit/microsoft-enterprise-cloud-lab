@@ -73,6 +73,13 @@ flowchart TD
     Gateway -.-> Monitor
 ```
 
+The following architecture diagram illustrates the complete
+enterprise ERP integration solution implemented in this lab.
+
+![Enterprise ERP Integration Architecture](../screenshots/integration/lab08-30-enterprise-erp-integration-architecture.png)
+
+### Logical Request Flow
+
 
 ### Authentication and Request Flow
 
