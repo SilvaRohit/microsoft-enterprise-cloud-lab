@@ -19,6 +19,12 @@ The solution extends the secure Dolibarr ERP integration implemented in Lab 08.
 
 ## 2. Solution Architecture
 
+The following architecture diagram illustrates the complete enterprise ERP integration and automation solution, extending Lab 08 with Azure Logic Apps, Managed Identity, automated inventory monitoring and secure report storage in Azure Blob Storage.
+
+![Enterprise ERP Integration and Automation Architecture](../screenshots/integration/lab09-30-enterprise-erp-integration-architecture.png)
+
+### Logical Workflow
+
 ```mermaid
 flowchart TD
     Schedule["Recurrence Trigger"] --> Logic["Azure Logic Apps"]
