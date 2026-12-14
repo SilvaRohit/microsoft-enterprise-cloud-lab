@@ -1,4 +1,4 @@
-# Lab 05 — PowerShell Administration and Automation
+# Lab 04 — PowerShell Administration and Automation
 
 **Status:** Completed  
 **Platform:** Microsoft Entra ID / Microsoft Graph PowerShell SDK  
@@ -8,7 +8,7 @@
 
 This lab demonstrates enterprise identity administration and automation using Microsoft Graph PowerShell SDK.
 
-Building upon Lab 03 and Lab 04, the implementation covers employee lifecycle management, bulk provisioning, departmental access management, licence inventory and directory reporting.
+Building upon Lab 02 and Lab 03, the implementation covers employee lifecycle management, bulk provisioning, departmental access management, licence inventory and directory reporting.
 
 The lab reuses the existing Entra application registration and certificate without requiring an additional Entra premium subscription.
 
@@ -44,11 +44,11 @@ flowchart TD
 
 ### PowerShell installation
 
-![PowerShell Version](../screenshots/integration/lab05-01-powershell-version.png)
+![PowerShell Version](../screenshots/integration/lab04-01-powershell-version.png)
 
 ### Microsoft Graph modules
 
-![Microsoft Graph Modules](../screenshots/integration/lab05-02-microsoft-graph-modules.png)
+![Microsoft Graph Modules](../screenshots/integration/lab04-02-microsoft-graph-modules.png)
 
 ## 4. Authentication
 
@@ -62,11 +62,11 @@ Interactive administrator authentication using delegated Microsoft Graph permiss
 Connect-MgGraph -Scopes "User.Read.All","GroupMember.Read.All" -ContextScope Process
 ```
 
-![Delegated Authentication](../screenshots/integration/lab05-03-delegated-authentication.png)
+![Delegated Authentication](../screenshots/integration/lab04-03-delegated-authentication.png)
 
 ### 4.2 Certificate-Based Authentication
 
-The existing certificate from Lab 03 was converted into a password-protected PFX bundle and loaded into PowerShell.
+The existing certificate from Lab 02 was converted into a password-protected PFX bundle and loaded into PowerShell.
 
 ```powershell
 Connect-MgGraph `
@@ -76,9 +76,9 @@ Connect-MgGraph `
     -ContextScope Process
 ```
 
-![Certificate Authentication](../screenshots/integration/lab05-04-certificate-authentication.png)
+![Certificate Authentication](../screenshots/integration/lab04-04-certificate-authentication.png)
 
-![Graph User Retrieval](../screenshots/integration/lab05-05-powershell-graph-user-retrieval.png)
+![Graph User Retrieval](../screenshots/integration/lab04-05-powershell-graph-user-retrieval.png)
 
 | Feature | Delegated | Application |
 |---|---|---|
@@ -98,11 +98,11 @@ Get-MgUser -All `
     Select-Object DisplayName,Department
 ```
 
-![User Filtering](../screenshots/integration/lab05-06-powershell-user-filtering.png)
+![User Filtering](../screenshots/integration/lab04-06-powershell-user-filtering.png)
 
-![Department Summary](../screenshots/integration/lab05-07-powershell-department-summary.png)
+![Department Summary](../screenshots/integration/lab04-07-powershell-department-summary.png)
 
-![Directory Report](../screenshots/integration/lab05-08-powershell-directory-report.png)
+![Directory Report](../screenshots/integration/lab04-08-powershell-directory-report.png)
 
 Script: [graph-users.ps1](../scripts/powershell/graph-users.ps1)
 
@@ -114,17 +114,17 @@ Employee records were imported from CSV and provisioned automatically through Mi
 
 The implementation includes duplicate account checking, temporary password input, employee attribute assignment and individual error handling.
 
-![Employee CSV Import](../screenshots/integration/lab05-09-employee-csv-import.png)
+![Employee CSV Import](../screenshots/integration/lab04-09-employee-csv-import.png)
 
-![Bulk Employee Onboarding](../screenshots/integration/lab05-10-bulk-employee-onboarding.png)
+![Bulk Employee Onboarding](../screenshots/integration/lab04-10-bulk-employee-onboarding.png)
 
-![Provisioned Users](../screenshots/integration/lab05-11-entra-provisioned-users.png)
+![Provisioned Users](../screenshots/integration/lab04-11-entra-provisioned-users.png)
 
 ### Idempotency Testing
 
 Re-executing the onboarding script skips existing employee accounts rather than creating duplicates.
 
-![Duplicate Prevention](../screenshots/integration/lab05-12-duplicate-prevention.png)
+![Duplicate Prevention](../screenshots/integration/lab04-12-duplicate-prevention.png)
 
 Script: [graph-bulk-onboarding.ps1](../scripts/powershell/graph-bulk-onboarding.ps1)
 
@@ -134,11 +134,11 @@ Configuration: [sample-employees.csv](../configs/sample-employees.csv)
 
 Employee promotions, departmental transfers and office relocations were simulated through CSV-driven updates.
 
-![Employee Update CSV](../screenshots/integration/lab05-13-employee-update-csv.png)
+![Employee Update CSV](../screenshots/integration/lab04-13-employee-update-csv.png)
 
-![Bulk Employee Update](../screenshots/integration/lab05-14-bulk-employee-update.png)
+![Bulk Employee Update](../screenshots/integration/lab04-14-bulk-employee-update.png)
 
-![Updated Employee Attributes](../screenshots/integration/lab05-15-updated-employee-attributes.png)
+![Updated Employee Attributes](../screenshots/integration/lab04-15-updated-employee-attributes.png)
 
 Script: [graph-bulk-update.ps1](../scripts/powershell/graph-bulk-update.ps1)
 
@@ -155,17 +155,17 @@ Departmental security group membership was managed using employee department att
 | Procurement | SG-Procurement |
 | Human Resources | SG-HR |
 
-![Department Group Mapping](../screenshots/integration/lab05-16-department-group-mapping.png)
+![Department Group Mapping](../screenshots/integration/lab04-16-department-group-mapping.png)
 
-![Automated Group Assignment](../screenshots/integration/lab05-17-automated-group-assignment.png)
+![Automated Group Assignment](../screenshots/integration/lab04-17-automated-group-assignment.png)
 
 ### Departmental Transfer
 
 The automation removes outdated departmental memberships and assigns the appropriate security group while preserving unrelated memberships.
 
-![Department Transfer](../screenshots/integration/lab05-18-department-transfer.png)
+![Department Transfer](../screenshots/integration/lab04-18-department-transfer.png)
 
-![Verified Group Membership](../screenshots/integration/lab05-19-verified-group-membership.png)
+![Verified Group Membership](../screenshots/integration/lab04-19-verified-group-membership.png)
 
 Script: [graph-group-assignment.ps1](../scripts/powershell/graph-group-assignment.ps1)
 
@@ -187,7 +187,7 @@ Get-MgSubscribedSku -All |
 
 Required application permission: `LicenseAssignment.Read.All`.
 
-![Licence Inventory](../screenshots/integration/lab05-20-license-inventory.png)
+![Licence Inventory](../screenshots/integration/lab04-20-license-inventory.png)
 
 Licence availability depends on the subscriptions provisioned within the tenant.
 
@@ -201,7 +201,7 @@ Update-MgUser -UserId $upn -AccountEnabled:$false
 Revoke-MgUserSignInSession -UserId $upn
 ```
 
-![Employee Offboarding](../screenshots/integration/lab05-21-employee-offboarding.png)
+![Employee Offboarding](../screenshots/integration/lab04-21-employee-offboarding.png)
 
 Production offboarding should additionally address group membership removal, licence recovery, application access and organizational data retention.
 
@@ -216,7 +216,7 @@ Get-MgUser -All `
     Export-Csv ./powershell-directory-report.csv -NoTypeInformation
 ```
 
-![Directory CSV Export](../screenshots/integration/lab05-22-directory-csv-export.png)
+![Directory CSV Export](../screenshots/integration/lab04-22-directory-csv-export.png)
 
 Generated directory reports are excluded from version control to protect employee information.
 

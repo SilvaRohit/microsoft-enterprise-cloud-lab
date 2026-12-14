@@ -1,4 +1,4 @@
-# Lab 10 — Managed Identities and Azure Key Vault
+# Lab 09 — Managed Identities and Azure Key Vault
 
 ## 1. Objective
 
@@ -24,7 +24,7 @@ This lab extends the previous API Management and Logic Apps implementations by r
 The architecture integrates Azure Key Vault with existing ERP applications, API gateways, automation workflows, and external integration scripts.
 
 <!-- Final enterprise architecture diagram
-![Enterprise ERP Integration Architecture](../screenshots/integration/lab10-27-enterprise-erp-integration-architecture.png)
+![Enterprise ERP Integration Architecture](../screenshots/integration/lab09-27-enterprise-erp-integration-architecture.png)
 -->
 
 ### Logical Architecture
@@ -86,13 +86,13 @@ flowchart LR
 
 Created a Standard-tier Azure Key Vault using Azure RBAC as the permission model.
 
-![Key Vault Overview](../screenshots/integration/lab10-01-key-vault-overview.png)
+![Key Vault Overview](../screenshots/integration/lab09-01-key-vault-overview.png)
 
-![Key Vault Access Configuration](../screenshots/integration/lab10-02-key-vault-access-configuration.png)
+![Key Vault Access Configuration](../screenshots/integration/lab09-02-key-vault-access-configuration.png)
 
 Assigned the administrator the **Key Vault Secrets Officer** role to manage application secrets.
 
-![Administrator Role Assignment](../screenshots/integration/lab10-03-key-vault-administrator-role.png)
+![Administrator Role Assignment](../screenshots/integration/lab09-03-key-vault-administrator-role.png)
 
 ### Centralized Application Secrets
 
@@ -104,7 +104,7 @@ Assigned the administrator the **Key Vault Secrets Officer** role to manage appl
 | erp-api-lab-secret | External OAuth client secret |
 | dolibarr-erp-sso-secret | App Service authentication client secret |
 
-![Centralized Application Secrets](../screenshots/integration/lab10-04-centralized-application-secrets.png)
+![Centralized Application Secrets](../screenshots/integration/lab09-04-centralized-application-secrets.png)
 
 Application credentials are centrally stored in Azure Key Vault rather than embedded directly in integration scripts and supported application configurations.
 
@@ -112,7 +112,7 @@ Application credentials are centrally stored in Azure Key Vault rather than embe
 
 System-assigned Managed Identities are used by API Management, Logic Apps, and App Service to authenticate against Azure Key Vault.
 
-![App Service Managed Identity](../screenshots/integration/lab10-05-app-service-managed-identity.png)
+![App Service Managed Identity](../screenshots/integration/lab09-05-app-service-managed-identity.png)
 
 Each workload receives the **Key Vault Secrets User** role scoped to its required secret.
 
@@ -122,11 +122,11 @@ Each workload receives the **Key Vault Secrets User** role scoped to its require
 | Logic Apps | logic-app-erp-client | Secret |
 | App Service | dolibarr-erp-sso-secret | Secret |
 
-![APIM Key Vault Role Assignment](../screenshots/integration/lab10-06-apim-key-vault-role.png)
+![APIM Key Vault Role Assignment](../screenshots/integration/lab09-06-apim-key-vault-role.png)
 
-![Logic Apps Key Vault Role Assignment](../screenshots/integration/lab10-07-logic-app-key-vault-role.png)
+![Logic Apps Key Vault Role Assignment](../screenshots/integration/lab09-07-logic-app-key-vault-role.png)
 
-![App Service Key Vault Role Assignment](../screenshots/integration/lab10-08-app-service-key-vault-role.png)
+![App Service Key Vault Role Assignment](../screenshots/integration/lab09-08-app-service-key-vault-role.png)
 
 This configuration limits workload access to the credentials required for its operation, provided no broader inherited permissions are assigned.
 
@@ -147,9 +147,9 @@ Secret identifier:
 https://kv-dolibarr-erp.vault.azure.net/secrets/dolibarr-api-key
 ```
 
-![APIM Key Vault Named Value](../screenshots/integration/lab10-09-apim-key-vault-named-value.png)
+![APIM Key Vault Named Value](../screenshots/integration/lab09-09-apim-key-vault-named-value.png)
 
-![APIM Key Vault Refresh Status](../screenshots/integration/lab10-10-apim-key-vault-refresh-status.png)
+![APIM Key Vault Refresh Status](../screenshots/integration/lab09-10-apim-key-vault-refresh-status.png)
 
 The existing APIM policy continues referencing the same named value.
 
@@ -219,7 +219,7 @@ Request URI:
 https://kv-dolibarr-erp.vault.azure.net/secrets/logic-app-erp-client?api-version=7.4
 ```
 
-![Logic Apps Key Vault Configuration](../screenshots/integration/lab10-11-logic-app-key-vault-configuration.png)
+![Logic Apps Key Vault Configuration](../screenshots/integration/lab09-11-logic-app-key-vault-configuration.png)
 
 Updated the existing ERP HTTP action to retrieve the subscription key dynamically using the following expression:
 
@@ -235,9 +235,9 @@ Ocp-Apim-Subscription-Key
 
 Secure Inputs are enabled on the ERP HTTP action to protect the retrieved subscription key in workflow run history.
 
-![Dynamic Subscription Key](../screenshots/integration/lab10-12-logic-app-dynamic-subscription-key.png)
+![Dynamic Subscription Key](../screenshots/integration/lab09-12-logic-app-dynamic-subscription-key.png)
 
-![Updated Logic Apps Workflow](../screenshots/integration/lab10-13-logic-app-key-vault-workflow.png)
+![Updated Logic Apps Workflow](../screenshots/integration/lab09-13-logic-app-key-vault-workflow.png)
 
 ### Authentication Flow
 
@@ -295,9 +295,9 @@ Updated value:
 @Microsoft.KeyVault(SecretUri=https://kv-dolibarr-erp.vault.azure.net/secrets/dolibarr-erp-sso-secret)
 ```
 
-![App Service Key Vault Reference Resolution](../screenshots/integration/lab10-14-app-service-key-vault-reference-resolution.png)
+![App Service Key Vault Reference Resolution](../screenshots/integration/lab09-14-app-service-key-vault-reference-resolution.png)
 
-![Easy Auth Secret Configuration](../screenshots/integration/lab10-15-easy-auth-secret-configuration.png)
+![Easy Auth Secret Configuration](../screenshots/integration/lab09-15-easy-auth-secret-configuration.png)
 
 ### Authentication Flow
 
@@ -382,7 +382,7 @@ Validate secret retrieval without displaying credentials:
   echo "APIM subscription key retrieved successfully"
 ```
 
-![Azure CLI Key Vault Secret Retrieval](../screenshots/integration/lab10-16-azure-cli-key-vault-secret-retrieval.png)
+![Azure CLI Key Vault Secret Retrieval](../screenshots/integration/lab09-16-azure-cli-key-vault-secret-retrieval.png)
 
 Remove temporary shell variables after testing:
 
@@ -477,7 +477,7 @@ It then authenticates as the registered `Dolibarr-API-Client` application using 
 | Token Endpoint | Microsoft Entra ID v2.0 |
 | API Endpoint | APIM /erp/products |
 
-![Successful Python Key Vault Integration](../screenshots/integration/lab10-17-successful-python-keyvault-integration.png)
+![Successful Python Key Vault Integration](../screenshots/integration/lab09-17-successful-python-keyvault-integration.png)
 
 ### 8.3 PowerShell Integration
 
@@ -549,7 +549,7 @@ The PowerShell script retrieves application credentials using `Get-AzKeyVaultSec
 
 `Invoke-WebRequest` sends the authenticated ERP API request through API Management.
 
-![Successful PowerShell Key Vault Integration](../screenshots/integration/lab10-18-successful-powershell-keyvault-integration.png)
+![Successful PowerShell Key Vault Integration](../screenshots/integration/lab09-18-successful-powershell-keyvault-integration.png)
 
 ### 8.4 Authentication Model Comparison
 
@@ -599,11 +599,11 @@ az keyvault secret list-versions \
   -o table
 ```
 
-![Key Vault Secret Versioning](../screenshots/integration/lab10-19-key-vault-secret-versioning.png)
+![Key Vault Secret Versioning](../screenshots/integration/lab09-19-key-vault-secret-versioning.png)
 
-![APIM Primary Key Regeneration](../screenshots/integration/lab10-20-apim-primary-key-regeneration.png)
+![APIM Primary Key Regeneration](../screenshots/integration/lab09-20-apim-primary-key-regeneration.png)
 
-![Successful Secret Rotation](../screenshots/integration/lab10-21-successful-secret-rotation.png)
+![Successful Secret Rotation](../screenshots/integration/lab09-21-successful-secret-rotation.png)
 
 ### Secret Rotation Flow
 
@@ -652,7 +652,7 @@ Authentication configuration:
 | Secure Inputs | Enabled |
 | Secure Outputs | Enabled |
 
-![Unauthorized Secret Access Configuration](../screenshots/integration/lab10-22-unauthorized-secret-access-configuration.png)
+![Unauthorized Secret Access Configuration](../screenshots/integration/lab09-22-unauthorized-secret-access-configuration.png)
 
 ### Expected Access Permissions
 
@@ -671,7 +671,7 @@ Authentication configuration:
 | Retrieve authorized subscription key | HTTP 200 OK |
 | Retrieve unauthorized Dolibarr API key | HTTP 403 Forbidden |
 
-![Key Vault Unauthorized Access Denied](../screenshots/integration/lab10-23-key-vault-access-denied.png.png)
+![Key Vault Unauthorized Access Denied](../screenshots/integration/lab09-23-key-vault-access-denied.png)
 
 The temporary test action was removed after validation to restore the original inventory workflow.
 
@@ -683,7 +683,7 @@ This test demonstrates secret-level Azure RBAC, least-privilege authorization, a
 
 Validated Microsoft Entra authentication for the protected Dolibarr ERP application using the Key Vault-backed authentication secret.
 
-![Successful Key Vault App Service Authentication](../screenshots/integration/lab10-24-successful-keyvault-app-service-authentication.png)
+![Successful Key Vault App Service Authentication](../screenshots/integration/lab09-24-successful-keyvault-app-service-authentication.png)
 
 ### 11.2 API Management Integration
 
@@ -699,7 +699,7 @@ Expected response:
 HTTP 200 OK
 ```
 
-![Successful Key Vault APIM Integration](../screenshots/integration/lab10-25-successful-keyvault-apim-integration.png)
+![Successful Key Vault APIM Integration](../screenshots/integration/lab09-25-successful-keyvault-apim-integration.png)
 
 ### 11.3 Automated Inventory Workflow
 
@@ -726,7 +726,7 @@ Inventory validation scenario:
 | Recommended Purchase Quantity | 3 |
 | Estimated Purchase Cost | $2,550 |
 
-![Successful End-to-End ERP Workflow](../screenshots/integration/lab10-26-successful-end-to-end-erp-workflow.png)
+![Successful End-to-End ERP Workflow](../screenshots/integration/lab09-26-successful-end-to-end-erp-workflow.png)
 
 ### 11.4 Validation Summary
 

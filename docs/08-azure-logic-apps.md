@@ -1,10 +1,10 @@
-# Lab 09 — Enterprise Business Process Automation with Azure Logic Apps
+# Lab 08 — Enterprise Business Process Automation with Azure Logic Apps
 
 ## 1. Overview
 
 This lab demonstrates automated inventory monitoring and replenishment reporting using Azure Logic Apps, Microsoft Entra ID, Azure API Management and Azure Blob Storage.
 
-The solution extends the secure Dolibarr ERP integration implemented in Lab 08.
+The solution extends the secure Dolibarr ERP integration implemented in Lab 07.
 
 ### Technologies Used
 
@@ -19,9 +19,9 @@ The solution extends the secure Dolibarr ERP integration implemented in Lab 08.
 
 ## 2. Solution Architecture
 
-The following architecture diagram illustrates the complete enterprise ERP integration and automation solution, extending Lab 08 with Azure Logic Apps, Managed Identity, automated inventory monitoring and secure report storage in Azure Blob Storage.
+The following architecture diagram illustrates the complete enterprise ERP integration and automation solution, extending Lab 07 with Azure Logic Apps, Managed Identity, automated inventory monitoring and secure report storage in Azure Blob Storage.
 
-![Enterprise ERP Integration and Automation Architecture](../screenshots/integration/lab09-30-enterprise-erp-integration-architecture.png)
+![Enterprise ERP Integration and Automation Architecture](../screenshots/integration/lab08-30-enterprise-erp-integration-architecture.png)
 
 ### Logical Workflow
 
@@ -56,11 +56,11 @@ A Consumption Logic App was deployed within the existing ERP resource group.
 | Trigger | Recurrence |
 | Authentication | System-assigned Managed Identity |
 
-![Logic App Overview](../screenshots/integration/lab09-01-logic-app-overview.png)
+![Logic App Overview](../screenshots/integration/lab08-01-logic-app-overview.png)
 
 A system-assigned managed identity was enabled for secure service-to-service authentication.
 
-![Logic App Managed Identity](../screenshots/integration/lab09-02-logic-app-managed-identity.png)
+![Logic App Managed Identity](../screenshots/integration/lab08-02-logic-app-managed-identity.png)
 
 ## 4. Phase 02 — Managed Identity and API Authorization
 
@@ -91,13 +91,13 @@ Get-MgServicePrincipalAppRoleAssignment `
   Format-Table PrincipalDisplayName, ResourceDisplayName, AppRoleId
 ```
 
-![ERP Role Assignment](../screenshots/integration/lab09-03.1-logic-app-erp-role-assignment.png)
+![ERP Role Assignment](../screenshots/integration/lab08-03.1-logic-app-erp-role-assignment.png)
 
-![ERP Role Assignment Verification](../screenshots/integration/lab09-03.2-logic-app-erp-role-assignment.png)
+![ERP Role Assignment Verification](../screenshots/integration/lab08-03.2-logic-app-erp-role-assignment.png)
 
 A dedicated APIM subscription was created for the Logic App.
 
-![Logic App APIM Subscription](../screenshots/integration/lab09-04-logic-app-apim-subscription.png)
+![Logic App APIM Subscription](../screenshots/integration/lab08-04-logic-app-apim-subscription.png)
 
 The existing APIM security policies were reused without requiring a separate client secret for Entra authentication.
 
@@ -105,7 +105,7 @@ The existing APIM security policies were reused without requiring a separate cli
 
 A Recurrence trigger was configured to support scheduled inventory monitoring.
 
-![Recurrence Trigger](../screenshots/integration/lab09-05-recurrence-trigger.png)
+![Recurrence Trigger](../screenshots/integration/lab08-05-recurrence-trigger.png)
 
 The built-in HTTP action retrieves product information through the existing API gateway.
 
@@ -118,9 +118,9 @@ The built-in HTTP action retrieves product information through the existing API 
 | Audience | api://ERP-APPLICATION-ID |
 | Subscription header | Ocp-Apim-Subscription-Key |
 
-![HTTP Configuration](../screenshots/integration/lab09-06.1-http-managed-identity.png)
+![HTTP Configuration](../screenshots/integration/lab08-06.1-http-managed-identity.png)
 
-![HTTP Managed Identity Authentication](../screenshots/integration/lab09-06.2-http-managed-identity.png)
+![HTTP Managed Identity Authentication](../screenshots/integration/lab08-06.2-http-managed-identity.png)
 
 ### Authentication Flow
 
@@ -130,9 +130,9 @@ The built-in HTTP action retrieves product information through the existing API 
 4. APIM injects the Dolibarr API key and forwards the request.
 5. Dolibarr returns product data in JSON format.
 
-![Successful ERP API Response](../screenshots/integration/lab09-07-successful-erp-api-response.png)
+![Successful ERP API Response](../screenshots/integration/lab08-07-successful-erp-api-response.png)
 
-![Logic App Run History](../screenshots/integration/lab09-08-logic-app-run-history.png)
+![Logic App Run History](../screenshots/integration/lab08-08-logic-app-run-history.png)
 
 ## 6. Phase 04 — JSON Parsing and Data Transformation
 
@@ -144,7 +144,7 @@ The Parse JSON action processes the live HTTP response.
 body('HTTP')
 ```
 
-![Parse ERP Products](../screenshots/integration/lab09-09-parse-erp-products.png)
+![Parse ERP Products](../screenshots/integration/lab08-09-parse-erp-products.png)
 
 A Select action transforms the ERP response into structured business data.
 
@@ -155,9 +155,9 @@ A Select action transforms the ERP response into structured business data.
 | SellingPrice | item()?['price'] |
 | ProductID | item()?['id'] |
 
-![Product Data Transformation](../screenshots/integration/lab09-10-product-data-transformation.png)
+![Product Data Transformation](../screenshots/integration/lab08-10-product-data-transformation.png)
 
-![Product Transformation Output](../screenshots/integration/lab09-11-product-transformation-output.png)
+![Product Transformation Output](../screenshots/integration/lab08-11-product-transformation-output.png)
 
 The total number of product records is calculated using:
 
@@ -165,15 +165,15 @@ The total number of product records is calculated using:
 length(body('Parse_ERP_Products'))
 ```
 
-![Product Count Output](../screenshots/integration/lab09-12-product-count-output.png)
+![Product Count Output](../screenshots/integration/lab08-12-product-count-output.png)
 
-![Successful Product Workflow](../screenshots/integration/lab09-13-successful-product-workflow.png)
+![Successful Product Workflow](../screenshots/integration/lab08-13-successful-product-workflow.png)
 
 ## 7. Phase 05 — Automated Inventory Monitoring and Reporting
 
 ### 7.1 Business Scenario
 
-The existing ERP product from Lab 08 was used to demonstrate inventory monitoring and procurement automation.
+The existing ERP product from Lab 07 was used to demonstrate inventory monitoring and procurement automation.
 
 | Parameter | Value |
 |---|---|
@@ -186,7 +186,7 @@ The existing ERP product from Lab 08 was used to demonstrate inventory monitorin
 | Desired stock | 10 units |
 | Unit cost | USD 850 |
 
-![ERP Inventory Configuration](../screenshots/integration/lab09-14-erp-inventory-configuration.png)
+![ERP Inventory Configuration](../screenshots/integration/lab08-14-erp-inventory-configuration.png)
 
 ### 7.2 Inventory Data Transformation
 
@@ -201,7 +201,7 @@ The JSON schema and Select action were extended to include inventory and purchas
 
 Numeric values are converted using the `float()` function before performing comparisons and calculations.
 
-![Inventory Data Transformation](../screenshots/integration/lab09-15-inventory-data-transformation.png)
+![Inventory Data Transformation](../screenshots/integration/lab08-15-inventory-data-transformation.png)
 
 ### 7.3 Low-Stock Detection
 
@@ -219,7 +219,7 @@ body('Select_Product_Information')
 @less(item()?['PhysicalStock'], item()?['AlertThreshold'])
 ```
 
-![Low Stock Filter](../screenshots/integration/lab09-16-low-stock-filter.png)
+![Low Stock Filter](../screenshots/integration/lab08-16-low-stock-filter.png)
 
 A Condition action checks whether any low-stock products exist.
 
@@ -229,7 +229,7 @@ length(body('Filter_Low_Stock_Products'))
 
 The condition evaluates to True when the result is greater than zero.
 
-![Inventory Condition](../screenshots/integration/lab09-17-inventory-condition.png)
+![Inventory Condition](../screenshots/integration/lab08-17-inventory-condition.png)
 
 ### 7.4 Inventory Condition Testing
 
@@ -237,19 +237,19 @@ The condition evaluates to True when the result is greater than zero.
 
 Physical stock of 7 units is above the normal alert threshold of 2 units. The workflow follows the False branch.
 
-![Stock Sufficient Result](../screenshots/integration/lab09-18-stock-sufficient-result.png)
+![Stock Sufficient Result](../screenshots/integration/lab08-18-stock-sufficient-result.png)
 
 **Low-stock scenario**
 
 The alert threshold was temporarily increased to 8 units to validate low-stock detection.
 
-![Low Stock Filter Result](../screenshots/integration/lab09-19.1-low-stock-filter-result.png)
+![Low Stock Filter Result](../screenshots/integration/lab08-19.1-low-stock-filter-result.png)
 
-![Filtered Inventory Data](../screenshots/integration/lab09-19.2-low-stock-filter-result.png)
+![Filtered Inventory Data](../screenshots/integration/lab08-19.2-low-stock-filter-result.png)
 
 The workflow follows the True branch and generates a low-stock alert.
 
-![Low Stock Alert Result](../screenshots/integration/lab09-20-low-stock-alert-result.png)
+![Low Stock Alert Result](../screenshots/integration/lab08-20-low-stock-alert-result.png)
 
 ### 7.5 Replenishment Calculation
 
@@ -270,7 +270,7 @@ mul(
 )
 ```
 
-![Replenishment Data Configuration](../screenshots/integration/lab09-21-replenishment-data-configuration.png)
+![Replenishment Data Configuration](../screenshots/integration/lab08-21-replenishment-data-configuration.png)
 
 The workflow successfully calculated the following results:
 
@@ -282,7 +282,7 @@ The workflow successfully calculated the following results:
 | Unit cost | USD 850 |
 | Estimated purchase cost | USD 2,550 |
 
-![Replenishment Calculation Result](../screenshots/integration/lab09-22-replenishment-calculation-result.png)
+![Replenishment Calculation Result](../screenshots/integration/lab08-22-replenishment-calculation-result.png)
 
 ### 7.6 HTML Report Generation
 
@@ -294,9 +294,9 @@ The Create HTML table action converts the replenishment data into an HTML busine
 body('Generate_Replenishment_Data')
 ```
 
-![Inventory HTML Report](../screenshots/integration/lab09-23-inventory-html-report.png)
+![Inventory HTML Report](../screenshots/integration/lab08-23-inventory-html-report.png)
 
-![Inventory Monitoring Workflow](../screenshots/integration/lab09-24-inventory-monitoring-workflow.png)
+![Inventory Monitoring Workflow](../screenshots/integration/lab08-24-inventory-monitoring-workflow.png)
 
 ### 7.7 Azure Blob Storage Integration
 
@@ -311,9 +311,9 @@ The generated report is stored in a private Azure Blob Storage container.
 | RBAC role | Storage Blob Data Contributor |
 | Role scope | Container |
 
-![Inventory Report Container](../screenshots/integration/lab09-25-inventory-report-container.png)
+![Inventory Report Container](../screenshots/integration/lab08-25-inventory-report-container.png)
 
-![Storage Managed Identity Role](../screenshots/integration/lab09-26-storage-managed-identity-role.png)
+![Storage Managed Identity Role](../screenshots/integration/lab08-26-storage-managed-identity-role.png)
 
 The built-in HTTP action uploads the report directly using the Azure Blob Storage REST API.
 
@@ -352,15 +352,15 @@ body('Create_Inventory_Report')
 | Audience | https://storage.azure.com/ |
 | Allow chunking | Disabled |
 
-![Save Inventory Report Configuration](../screenshots/integration/lab09-27-save-inventory-report-configuration.png)
+![Save Inventory Report Configuration](../screenshots/integration/lab08-27-save-inventory-report-configuration.png)
 
 The report upload successfully returned `201 Created`.
 
-![Successful Report Storage](../screenshots/integration/lab09-28-successful-report-storage.png.png)
+![Successful Report Storage](../screenshots/integration/lab08-28-successful-report-storage.png)
 
 The generated HTML report can be downloaded from Azure Blob Storage and opened in a browser.
 
-![Downloaded Inventory Report](../screenshots/integration/lab09-29-downloaded-inventory-report.png.png)
+![Downloaded Inventory Report](../screenshots/integration/lab08-29-downloaded-inventory-report.png)
 
 ## 8. Troubleshooting and Lessons Learned
 
