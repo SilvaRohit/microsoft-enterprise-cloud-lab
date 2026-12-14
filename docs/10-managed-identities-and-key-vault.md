@@ -677,308 +677,205 @@ The temporary test action was removed after validation to restore the original i
 
 This test demonstrates secret-level Azure RBAC, least-privilege authorization, and unauthorized credential access prevention between independent Azure workloads.
 
-11. Final End-to-End Validation
+## 11. Final End-to-End Validation
 
-11.1 App Service Authentication
+### 11.1 App Service Authentication
 
 Validated Microsoft Entra authentication for the protected Dolibarr ERP application using the Key Vault-backed authentication secret.
 
+![Successful Key Vault App Service Authentication](../screenshots/integration/lab10-24-successful-keyvault-app-service-authentication.png)
 
-
-11.2 API Management Integration
+### 11.2 API Management Integration
 
 Validated ERP API access through the existing Postman collection.
 
+```http
 GET https://apim-tecero-erp.azure-api.net/erp/products
+```
 
 Expected response:
 
+```text
 HTTP 200 OK
+```
 
+![Successful Key Vault APIM Integration](../screenshots/integration/lab10-25-successful-keyvault-apim-integration.png)
 
-
-11.3 Automated Inventory Workflow
+### 11.3 Automated Inventory Workflow
 
 Validated the complete inventory monitoring workflow, including:
 
-Dynamic APIM subscription key retrieval.
-
-Managed Identity authentication.
-
-ERP API data retrieval.
-
-Low-stock detection.
-
-Replenishment calculation.
-
-HTML report generation.
-
-Azure Blob Storage upload.
+- Dynamic APIM subscription key retrieval.
+- Managed Identity authentication.
+- ERP API data retrieval.
+- Low-stock detection.
+- Replenishment calculation.
+- HTML report generation.
+- Azure Blob Storage upload.
 
 Inventory validation scenario:
 
-Parameter
+| Parameter | Value |
+|---|---:|
+| Product | Dell Latitude 5450 Business Laptop |
+| Product Code | IT-LAP-001 |
+| Physical Stock | 7 |
+| Alert Threshold | 8 |
+| Desired Stock | 10 |
+| Unit Cost | $850 |
+| Recommended Purchase Quantity | 3 |
+| Estimated Purchase Cost | $2,550 |
 
-Value
+![Successful End-to-End ERP Workflow](../screenshots/integration/lab10-26-successful-end-to-end-erp-workflow.png)
 
-Product
+### 11.4 Validation Summary
 
-Dell Latitude 5450 Business Laptop
+| Test | Expected Outcome |
+|---|---|
+| Azure CLI secret retrieval | Successful |
+| Python ERP integration | HTTP 200 |
+| PowerShell ERP integration | HTTP 200 |
+| Logic Apps secret rotation | Successful |
+| Unauthorized secret retrieval | HTTP 403 |
+| App Service authentication | Successful |
+| APIM backend integration | HTTP 200 |
+| Automated inventory workflow | Successful |
+| Inventory report storage | HTTP 201 |
 
-Product Code
+## 12. Troubleshooting
 
-IT-LAP-001
-
-Physical Stock
-
-7
-
-Alert Threshold
-
-8
-
-Desired Stock
-
-10
-
-Unit Cost
-
-$850
-
-Recommended Purchase Quantity
-
-3
-
-Estimated Purchase Cost
-
-$2,550
-
-
-
-11.4 Validation Summary
-
-Test
-
-Expected Outcome
-
-Azure CLI secret retrieval
-
-Successful
-
-Python ERP integration
-
-HTTP 200
-
-PowerShell ERP integration
-
-HTTP 200
-
-Logic Apps secret rotation
-
-Successful
-
-Unauthorized secret retrieval
-
-HTTP 403
-
-App Service authentication
-
-Successful
-
-APIM backend integration
-
-HTTP 200
-
-Automated inventory workflow
-
-Successful
-
-Inventory report storage
-
-HTTP 201
-
-12. Troubleshooting
-
-12.1 Azure PowerShell Authentication on macOS
+### 12.1 Azure PowerShell Authentication on macOS
 
 An interactive authentication error was encountered when connecting to Azure PowerShell on macOS.
 
+```text
 InteractiveBrowserCredential authentication failed:
 Interactive requests with mac broker enabled must
 be executed on the main thread on macOS.
+```
 
 Disable broker-based authentication where supported:
 
+```powershell
 Update-AzConfig -EnableLoginByWam $false -Scope CurrentUser
+```
 
 Restart PowerShell:
 
+```powershell
 exit
+```
 
+```bash
 pwsh
+```
 
 Retry authentication:
 
+```powershell
 Connect-AzAccount -Tenant "2a55acc0-2076-4f92-a25a-66d3770dca5a"
+```
 
 If the issue persists, inspect the installed module versions:
 
+```powershell
 Get-Module Az.Accounts -ListAvailable |
     Select-Object Name, Version
+```
 
 An alternative workaround for affected module versions is to install Az.Accounts 5.4.0:
 
+```powershell
 Install-Module Az.Accounts `
     -RequiredVersion 5.4.0 `
     -Scope CurrentUser `
     -Force
+```
 
 Restart PowerShell and explicitly load the specified version:
 
+```powershell
 Import-Module Az.Accounts -RequiredVersion 5.4.0
+```
 
 Reconnect and verify the Azure context:
 
+```powershell
 Connect-AzAccount -Tenant "2a55acc0-2076-4f92-a25a-66d3770dca5a"
 
 Get-AzContext
+```
 
 Verify Key Vault access without displaying the secret value:
 
+```powershell
 Get-AzKeyVaultSecret `
     -VaultName "kv-dolibarr-erp" `
     -Name "erp-api-lab-secret" |
     Select-Object Name, Enabled, Version
+```
 
 The broker configuration is primarily associated with Windows authentication behavior and may not resolve the macOS-specific issue. The module-version workaround may be necessary for affected environments.
 
 These commands are environment setup and troubleshooting procedures and are intentionally excluded from the reusable integration scripts.
 
-12.2 Key Vault Access Denied
+### 12.2 Key Vault Access Denied
 
 For unexpected HTTP 403 responses, verify:
 
-Managed Identity configuration.
+- Managed Identity configuration.
+- Key Vault Azure RBAC permission model.
+- Secret-level role assignment.
+- Correct identity and secret scope.
+- Key Vault access token audience.
+- RBAC propagation time.
+- Key Vault network access configuration.
 
-Key Vault Azure RBAC permission model.
-
-Secret-level role assignment.
-
-Correct identity and secret scope.
-
-Key Vault access token audience.
-
-RBAC propagation time.
-
-Key Vault network access configuration.
-
-12.3 Secret Reference Refresh
+### 12.3 Secret Reference Refresh
 
 Versionless secret references support credential rotation, but retrieval behavior differs between services.
 
-Service
+| Service | Refresh Behavior |
+|---|---|
+| Logic Apps HTTP retrieval | Every workflow execution |
+| Python and PowerShell | Every script execution |
+| API Management named value | Cached, automatically refreshed within approximately four hours |
+| App Service Key Vault reference | Cached, automatically refreshed within approximately 24 hours |
+| Postman local credentials | Manual update |
 
-Refresh Behavior
+## 13. Security Controls Implemented
 
-Logic Apps HTTP retrieval
+| Security Control | Implementation |
+|---|---|
+| Centralized Secret Management | Azure Key Vault |
+| Workload Identity | System-assigned Managed Identities |
+| Least-Privilege Authorization | Secret-level Azure RBAC |
+| API Authentication | OAuth 2.0 |
+| API Authorization | ERP.API.Access application role |
+| API Gateway Security | JWT validation and subscription keys |
+| Credential Rotation | Key Vault secret versioning |
+| Sensitive Workflow Data | Secure Inputs and Secure Outputs |
+| Application Authentication | Microsoft Entra ID and App Service Authentication |
+| Backend Database Isolation | Private MySQL connectivity |
+| Report Storage Authorization | Managed Identity and Storage Blob Data Contributor |
+| Source Code Security | No embedded application secret values |
 
-Every workflow execution
-
-Python and PowerShell
-
-Every script execution
-
-API Management named value
-
-Cached, automatically refreshed within approximately four hours
-
-App Service Key Vault reference
-
-Cached, automatically refreshed within approximately 24 hours
-
-Postman local credentials
-
-Manual update
-
-13. Security Controls Implemented
-
-Security Control
-
-Implementation
-
-Centralized Secret Management
-
-Azure Key Vault
-
-Workload Identity
-
-System-assigned Managed Identities
-
-Least-Privilege Authorization
-
-Secret-level Azure RBAC
-
-API Authentication
-
-OAuth 2.0
-
-API Authorization
-
-ERP.API.Access application role
-
-API Gateway Security
-
-JWT validation and subscription keys
-
-Credential Rotation
-
-Key Vault secret versioning
-
-Sensitive Workflow Data
-
-Secure Inputs and Secure Outputs
-
-Application Authentication
-
-Microsoft Entra ID and App Service Authentication
-
-Backend Database Isolation
-
-Private MySQL connectivity
-
-Report Storage Authorization
-
-Managed Identity and Storage Blob Data Contributor
-
-Source Code Security
-
-No embedded application secret values
-
-14. Future Improvements
+## 14. Future Improvements
 
 The following enhancements are outside the current lab scope:
 
-Azure Key Vault private endpoints and network isolation.
+- Azure Key Vault private endpoints and network isolation.
+- Automated secret rotation using Azure Functions or Event Grid.
+- Key Vault diagnostic settings and centralized security monitoring.
+- Dedicated least-privilege identities for external integration scripts.
+- Managed Identity-based unattended script execution.
+- Certificate-based ERP client authentication.
+- Workload identity federation for CI/CD pipelines.
+- Infrastructure provisioning using Terraform.
+- Automated credential expiration notifications.
+- Native Postman Key Vault integration.
 
-Automated secret rotation using Azure Functions or Event Grid.
-
-Key Vault diagnostic settings and centralized security monitoring.
-
-Dedicated least-privilege identities for external integration scripts.
-
-Managed Identity-based unattended script execution.
-
-Certificate-based ERP client authentication.
-
-Workload identity federation for CI/CD pipelines.
-
-Infrastructure provisioning using Terraform.
-
-Automated credential expiration notifications.
-
-Native Postman Key Vault integration.
-
-15. Conclusion
+## 15. Conclusion
 
 This lab extends the enterprise ERP integration architecture with centralized credential management, identity-based authentication, and least-privilege access controls.
 
