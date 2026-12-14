@@ -1,2 +1,5 @@
 msal
 requests
+azure-identity
+azure-keyvault-secrets
+requests
