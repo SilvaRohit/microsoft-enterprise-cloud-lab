@@ -1,4 +1,4 @@
-# Lab 08 — Secure ERP Integration with Azure API Management
+# Lab 07 — Secure ERP Integration with Azure API Management
 
 ## 1. Overview
 
@@ -76,7 +76,7 @@ flowchart TD
 The following architecture diagram illustrates the complete
 enterprise ERP integration solution implemented in this lab.
 
-![Enterprise ERP Integration Architecture](../screenshots/integration/lab08-30-enterprise-erp-integration-architecture.png)
+![Enterprise ERP Integration Architecture](../screenshots/integration/lab07-30-enterprise-erp-integration-architecture.png)
 
 ### Logical Request Flow
 
@@ -109,17 +109,17 @@ The client does not need access to the backend API key or the managed identity c
 
 The REST API and Products/Services modules were enabled in Dolibarr.
 
-![Dolibarr REST API Module](../screenshots/integration/lab08-01-dolibarr-rest-api-module.png)
+![Dolibarr REST API Module](../screenshots/integration/lab07-01-dolibarr-rest-api-module.png)
 
 A dedicated service account named `api.integration` was created with limited product read permissions.
 
 An API key was generated for this account.
 
-![API Service Account](../screenshots/integration/lab08-02-api-service-user.png)
+![API Service Account](../screenshots/integration/lab07-02-api-service-user.png)
 
 The API Explorer provides available endpoints and supports API testing.
 
-![Dolibarr API Explorer](../screenshots/integration/lab08-03-dolibarr-api-explorer.png)
+![Dolibarr API Explorer](../screenshots/integration/lab07-03-dolibarr-api-explorer.png)
 
 API Explorer:
 
@@ -135,11 +135,11 @@ GET /api/index.php/products
 
 ## 4. App Service Authentication
 
-Azure App Service Authentication was previously enabled in Lab 07.
+Azure App Service Authentication was previously enabled in Lab 06.
 
 A direct API request using only the Dolibarr API key was rejected because the request did not contain a valid Entra access token.
 
-![Unauthenticated API Request](../screenshots/integration/lab08-04-unauthenticated-api-request.png)
+![Unauthenticated API Request](../screenshots/integration/lab07-04-unauthenticated-api-request.png)
 
 This demonstrates that App Service Authentication provides an additional security layer before requests reach the ERP application.
 
@@ -164,7 +164,7 @@ An application role was created:
 | Allowed member types | Applications |
 | Role value | ERP.API.Access |
 
-![ERP API Application Role](../screenshots/integration/lab08-05-erp-api-app-role.png)
+![ERP API Application Role](../screenshots/integration/lab07-05-erp-api-app-role.png)
 
 Application roles allow Entra ID to authorize machine-to-machine access without requiring an interactive user login.
 
@@ -172,11 +172,11 @@ Application roles allow Entra ID to authorize machine-to-machine access without 
 
 The external client was granted the `ERP.API.Access` application permission, followed by administrator consent.
 
-![ERP API Client Permissions](../screenshots/integration/lab08-06-erp-api-client-permissions.png)
+![ERP API Client Permissions](../screenshots/integration/lab07-06-erp-api-client-permissions.png)
 
 The external client was initially added to the App Service allowed client applications for direct integration testing.
 
-![Initial Easy Auth Client Authorization](../screenshots/integration/lab08-06.1-easy-auth-api-client-authorization.png)
+![Initial Easy Auth Client Authorization](../screenshots/integration/lab07-06.1-easy-auth-api-client-authorization.png)
 
 This direct access was intended for initial validation before introducing APIM.
 
@@ -216,7 +216,7 @@ export ERP_ACCESS_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.access_token // empty
 echo "$TOKEN_RESPONSE" | jq 'del(.access_token)'
 ```
 
-![OAuth Token Response](../screenshots/integration/lab08-07-erp-oauth-token-response.png)
+![OAuth Token Response](../screenshots/integration/lab07-07-erp-oauth-token-response.png)
 
 The access token contains important claims:
 
@@ -233,7 +233,7 @@ The access token contains important claims:
 
 A valid Entra token with an invalid Dolibarr API key was rejected by the ERP application.
 
-![Invalid Backend API Key](../screenshots/integration/lab08-08.1-invalid-backend-api-key.png)
+![Invalid Backend API Key](../screenshots/integration/lab07-08.1-invalid-backend-api-key.png)
 
 A request containing both valid credentials successfully reached the ERP API.
 
@@ -244,7 +244,7 @@ curl -i "$DOLIBARR_URL/api/index.php/products" \
   -H "Accept: application/json"
 ```
 
-![Authenticated ERP API Response](../screenshots/integration/lab08-08.2-authenticated-erp-api-response.png)
+![Authenticated ERP API Response](../screenshots/integration/lab07-08.2-authenticated-erp-api-response.png)
 
 This confirms that Entra authentication and Dolibarr API authentication are separate security layers.
 
@@ -261,7 +261,7 @@ An Azure API Management instance was deployed to provide a centralized gateway f
 | Protocol | HTTPS |
 | Subscription required | Yes |
 
-![APIM Service Overview](../screenshots/integration/lab08-09-apim-service-overview.png)
+![APIM Service Overview](../screenshots/integration/lab07-09-apim-service-overview.png)
 
 ### API Configuration
 
@@ -283,7 +283,7 @@ API operation:
 GET /erp/products
 ```
 
-![APIM Products Operation](../screenshots/integration/lab08-10-apim-products-operation.png)
+![APIM Products Operation](../screenshots/integration/lab07-10-apim-products-operation.png)
 
 APIM acts as an intermediary between external applications and the ERP backend, providing centralized authentication, authorization, traffic management and monitoring.
 
@@ -293,7 +293,7 @@ APIM acts as an intermediary between external applications and the ERP backend, 
 
 A system-assigned managed identity was enabled on the APIM instance.
 
-![APIM Managed Identity](../screenshots/integration/lab08-11-apim-managed-identity.png)
+![APIM Managed Identity](../screenshots/integration/lab07-11-apim-managed-identity.png)
 
 Managed Identity allows APIM to obtain Entra access tokens without storing a client secret for its own backend authentication.
 
@@ -301,7 +301,7 @@ Managed Identity allows APIM to obtain Entra access tokens without storing a cli
 
 An APIM subscription provides an additional access-control mechanism for API consumers.
 
-![APIM API Subscription](../screenshots/integration/lab08-11.1-apim-api-subscription.png)
+![APIM API Subscription](../screenshots/integration/lab07-11.1-apim-api-subscription.png)
 
 Subscription keys identify API subscriptions and support access management and usage control. They do not replace OAuth authentication.
 
@@ -334,11 +334,11 @@ Get-MgServicePrincipalAppRoleAssignment `
   Format-Table PrincipalDisplayName, ResourceDisplayName, AppRoleId
 ```
 
-![APIM ERP API Role Assignment](../screenshots/integration/lab08-12-apim-erp-api-role-assignment.png)
+![APIM ERP API Role Assignment](../screenshots/integration/lab07-12-apim-erp-api-role-assignment.png)
 
 The APIM managed identity's application ID was then added to the App Service allowed client applications.
 
-![APIM Easy Auth Authorization](../screenshots/integration/lab08-13-apim-easy-auth-authorization.png)
+![APIM Easy Auth Authorization](../screenshots/integration/lab07-13-apim-easy-auth-authorization.png)
 
 APIM can now authenticate to the protected ERP backend using its own identity.
 
@@ -351,7 +351,7 @@ The Dolibarr API key was stored as an APIM secret named value.
 | Name | dolibarr-api-key |
 | Type | Secret |
 
-![APIM Secret Named Value](../screenshots/integration/lab08-14-apim-secret-named-value.png)
+![APIM Secret Named Value](../screenshots/integration/lab07-14-apim-secret-named-value.png)
 
 APIM injects this credential into backend requests.
 
@@ -440,7 +440,7 @@ The following policies were configured at the API level.
 
 Replace the tenant and ERP application ID placeholders with the actual identifiers before deploying this policy.
 
-![APIM Security Policies](../screenshots/integration/lab08-15-apim-security-policies.png)
+![APIM Security Policies](../screenshots/integration/lab07-15-apim-security-policies.png)
 
 The inbound policy validates the external client's identity and then replaces its Authorization header with a managed identity access token for backend authentication.
 
@@ -458,7 +458,7 @@ curl -i "$APIM_URL/erp/products" \
 
 Expected result: `200 OK`
 
-![Successful APIM API Response](../screenshots/integration/lab08-16-successful-apim-api-response.png)
+![Successful APIM API Response](../screenshots/integration/lab07-16-successful-apim-api-response.png)
 
 ### 10.2 Missing JWT
 
@@ -469,7 +469,7 @@ curl -i "$APIM_URL/erp/products" \
 
 Expected result: `401 Unauthorized`
 
-![Missing JWT Test](../screenshots/integration/lab08-17-apim-missing-jwt.png)
+![Missing JWT Test](../screenshots/integration/lab07-17-apim-missing-jwt.png)
 
 ### 10.3 Missing Subscription Key
 
@@ -480,7 +480,7 @@ curl -i "$APIM_URL/erp/products" \
 
 Expected result: `401 Unauthorized`
 
-![Missing Subscription Key Test](../screenshots/integration/lab08-18-apim-missing-subscription-key.png)
+![Missing Subscription Key Test](../screenshots/integration/lab07-18-apim-missing-subscription-key.png)
 
 ### 10.4 Rate Limiting
 
@@ -498,7 +498,7 @@ done
 
 Expected result: `429 Too Many Requests` after exceeding the configured limit.
 
-![APIM Rate Limiting](../screenshots/integration/lab08-19-apim-rate-limiting.png)
+![APIM Rate Limiting](../screenshots/integration/lab07-19-apim-rate-limiting.png)
 
 ## 11. Prevent Direct Backend Access
 
@@ -509,7 +509,7 @@ The intended final configuration retains:
 - Dolibarr ERP SSO application
 - APIM system-assigned managed identity
 
-![Backend Client Restriction](../screenshots/integration/lab08-20-backend-client-restriction.png)
+![Backend Client Restriction](../screenshots/integration/lab07-20-backend-client-restriction.png)
 
 ### Direct Backend Access Test
 
@@ -521,7 +521,7 @@ curl -i "$DOLIBARR_URL/api/index.php/products" \
 
 Expected result: `403 Forbidden`
 
-![Direct Backend Access Denied](../screenshots/integration/lab08-21-direct-backend-access-denied.png)
+![Direct Backend Access Denied](../screenshots/integration/lab07-21-direct-backend-access-denied.png)
 
 ### Secured Gateway Access Test
 
@@ -533,7 +533,7 @@ curl -i "$APIM_URL/erp/products" \
 
 Expected result: `200 OK`
 
-![Secured Gateway Access](../screenshots/integration/lab08-22-secured-gateway-access.png)
+![Secured Gateway Access](../screenshots/integration/lab07-22-secured-gateway-access.png)
 
 The intended security outcome is to prevent the external API client from bypassing APIM while maintaining authorized employee access to the ERP application.
 
@@ -547,19 +547,19 @@ Azure Monitor was used to review API traffic, response codes and performance.
 
 Monitor the total number of API requests.
 
-![APIM Request Metrics](../screenshots/integration/lab08-23-apim-request-metrics.png)
+![APIM Request Metrics](../screenshots/integration/lab07-23-apim-request-metrics.png)
 
 ### Response Code Metrics
 
 Monitor successful, unauthorized and rate-limited requests.
 
-![APIM Response Code Metrics](../screenshots/integration/lab08-24-apim-response-code-metrics.png)
+![APIM Response Code Metrics](../screenshots/integration/lab07-24-apim-response-code-metrics.png)
 
 ### Performance Metrics
 
 Monitor gateway request duration and backend response duration where available.
 
-![APIM Performance Metrics](../screenshots/integration/lab08-25-apim-performance-metrics.png)
+![APIM Performance Metrics](../screenshots/integration/lab07-25-apim-performance-metrics.png)
 
 These metrics help identify authentication failures, excessive API consumption and backend performance issues.
 
@@ -704,7 +704,7 @@ All operations reuse the existing API-level security configuration:
 
 No additional API gateway, application registration or managed identity was required.
 
-![Expanded ERP API Operations](../screenshots/integration/lab08-26-apim-erp-api-operations.png)
+![Expanded ERP API Operations](../screenshots/integration/lab07-26-apim-erp-api-operations.png)
 
 ### 14.5 Postman Integration
 
@@ -725,7 +725,7 @@ Postman was configured as an external API consumer to validate the secured ERP i
 
 Sensitive credentials were stored using Postman Vault references.
 
-![Postman OAuth Configuration Variables](../screenshots/integration/lab08-27-postman-oauth-configuration.png)
+![Postman OAuth Configuration Variables](../screenshots/integration/lab07-27-postman-oauth-configuration.png)
 
 #### OAuth 2.0 Configuration
 
@@ -775,7 +775,7 @@ The ERP business workflow was tested through Postman using the existing secured 
 
 The following screenshot demonstrates a successful commercial proposal API response.
 
-![Successful ERP API Response in Postman](../screenshots/integration/lab08-28-postman-successful-erp-api-response.png)
+![Successful ERP API Response in Postman](../screenshots/integration/lab07-28-postman-successful-erp-api-response.png)
 
 | Test | Observed result |
 |---|---|
@@ -795,7 +795,7 @@ The expanded operations allow external applications to retrieve business informa
 
 Azure Monitor was used to review API gateway and backend request performance following the ERP integration tests.
 
-![ERP API Performance Monitoring](../screenshots/integration/lab08-29-apim-erp-performance-monitoring.png)
+![ERP API Performance Monitoring](../screenshots/integration/lab07-29-apim-erp-performance-monitoring.png)
 
 | Metric | Observed average |
 |---|---:|

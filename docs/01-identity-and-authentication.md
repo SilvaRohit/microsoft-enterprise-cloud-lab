@@ -278,4 +278,4 @@ Conditional Access is deferred until the required licensing is available.
 
 **Lab Status:** Configuration and credential enrollment completed.
 
-**Next Lab:** [App Registrations and Service Principals](03-app-registrations-and-service-principals.md)
+**Next Lab:** [App Registrations and Service Principals](02-app-registrations-and-service-principals.md)

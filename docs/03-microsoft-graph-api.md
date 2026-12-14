@@ -1,4 +1,4 @@
-# Lab 04 — Microsoft Graph API & Employee Lifecycle Automation
+# Lab 03 — Microsoft Graph API & Employee Lifecycle Automation
 
 ## 1. Overview
 
@@ -6,7 +6,7 @@ This lab demonstrates Microsoft Entra ID administration and employee lifecycle a
 
 The implementation covers the Joiner-Mover-Leaver (JML) identity lifecycle, departmental access management, directory reporting and API pagination without requiring manual administration through the Entra Admin Center.
 
-This lab builds upon the application identity and certificate authentication implemented in [Lab 03](03-app-registrations-and-service-principals.md).
+This lab builds upon the application identity and certificate authentication implemented in [Lab 02](02-app-registrations-and-service-principals.md).
 
 **Status:** Completed — Lab implementation.
 
@@ -100,11 +100,11 @@ Tested OData query parameters:
 
 **Script:** [graph-users.py](../scripts/python/graph-users.py)
 
-![Directory user retrieval](../screenshots/integration/lab04-01-graph-user-retrieval.png)
+![Directory user retrieval](../screenshots/integration/lab03-01-graph-user-retrieval.png)
 
-![User filtering](../screenshots/integration/lab04-02-graph-user-filtering.png)
+![User filtering](../screenshots/integration/lab03-02-graph-user-filtering.png)
 
-![User count](../screenshots/integration/lab04-03-graph-user-count.png)
+![User count](../screenshots/integration/lab03-03-graph-user-count.png)
 
 ### 6.2 Security Group Retrieval
 
@@ -119,11 +119,11 @@ Validated security group properties, group filtering and direct membership retri
 
 **Script:** [graph-groups.py](../scripts/python/graph-groups.py)
 
-![Group permissions](../screenshots/integration/lab04-04-graph-group-permissions.png)
+![Group permissions](../screenshots/integration/lab03-04-graph-permission.png)
 
-![Security group retrieval](../screenshots/integration/lab04-05-graph-group-retrieval.png)
+![Security group retrieval](../screenshots/integration/lab03-05-graph-group-retrieval.png)
 
-![Group members](../screenshots/integration/lab04-06-graph-group-members.png)
+![Group members](../screenshots/integration/lab03-06-graph-group-members.png)
 
 ### 6.3 Employee Account Creation — Joiner
 
@@ -146,13 +146,13 @@ The temporary password was entered securely using Python's `getpass()` function 
 
 **Expected HTTP response:** `201 Created`
 
-**Script:** [graph-create-user.py](../scripts/python/graph-create-user.py)
+**Script:** [graph-create-users.py](../scripts/python/graph-create-users.py)
 
-![User write permission](../screenshots/integration/lab04-07-graph-user-write-permission.png)
+![User write permission](../screenshots/integration/lab03-07-graph-user-write-permission.png)
 
-![Employee account creation](../screenshots/integration/lab04-08-graph-user-creation.png)
+![Employee account creation](../screenshots/integration/lab03-08-graph-user-creation.png)
 
-![HR employee properties](../screenshots/integration/lab04-09-entra-hr-user-properties.png)
+![HR employee properties](../screenshots/integration/lab03-09-entra-hr-user-properties.png)
 
 ### 6.4 Employee Attribute Updates — Mover
 
@@ -173,9 +173,9 @@ The existing user identity and Object ID were preserved.
 
 **Script:** [graph-update-user.py](../scripts/python/graph-update-user.py)
 
-![Employee attribute update](../screenshots/integration/lab04-10-graph-user-update.png)
+![Employee attribute update](../screenshots/integration/lab03-10-graph-user-update.png)
 
-![Updated employee properties](../screenshots/integration/lab04-11-entra-updated-user-properties.png)
+![Updated employee properties](../screenshots/integration/lab03-11-entra-updated-user-properties.png)
 
 ### 6.5 Departmental Security Group Creation
 
@@ -201,11 +201,11 @@ Group configuration:
 
 **Script:** [graph-create-groups.py](../scripts/python/graph-create-groups.py)
 
-![Group creation permission](../screenshots/integration/lab04-12-graph-group-create-permission.png)
+![Group creation permission](../screenshots/integration/lab03-12-graph-group-create-permission.png)
 
-![Automated group creation](../screenshots/integration/lab04-13-graph-security-group-creation.png)
+![Automated group creation](../screenshots/integration/lab03-13-graph-security-group-creation.png)
 
-![Departmental security groups](../screenshots/integration/lab04-14-entra-departmental-groups.png)
+![Departmental security groups](../screenshots/integration/lab03-14-entra-departmental-groups.png)
 
 ### 6.6 Automated Group Membership Assignment
 
@@ -227,11 +227,11 @@ The `$ref` endpoint establishes a relationship between existing directory object
 
 **Script:** [graph-add-group-members.py](../scripts/python/graph-add-group-members.py)
 
-![Group membership permission](../screenshots/integration/lab04-15-graph-group-membership-permission.png)
+![Group membership permission](../screenshots/integration/lab03-15-graph-group-membership-permission.png)
 
-![Automated membership assignment](../screenshots/integration/lab04-16-graph-group-membership-assignment.png)
+![Automated membership assignment](../screenshots/integration/lab03-16-graph-group-membership-assignment.png)
 
-![Entra group membership](../screenshots/integration/lab04-17-entra-group-membership.png)
+![Entra group membership](../screenshots/integration/lab03-17-entra-group-membership.png)
 
 ### 6.7 Automated Group Membership Reporting
 
@@ -251,7 +251,7 @@ The implemented script reports direct memberships. Transitive membership was rev
 
 **Script:** [graph-group-members.py](../scripts/python/graph-group-members.py)
 
-![Group membership report](../screenshots/integration/lab04-18-graph-group-membership-report.png)
+![Group membership report](../screenshots/integration/lab03-18-graph-group-membership-report.png)
 
 ### 6.8 Employee Offboarding — Leaver
 
@@ -284,11 +284,11 @@ The directory identity was retained while new authentication was blocked. Existi
 
 **Script:** [graph-disable-user.py](../scripts/python/graph-disable-user.py)
 
-![Offboarding permissions](../screenshots/integration/lab04-19-graph-offboarding-permissions.png)
+![Offboarding permissions](../screenshots/integration/lab03-19-graph-offboarding-permissions.png)
 
-![Account disabling and session revocation](../screenshots/integration/lab04-20-graph-disable-user-revoke-sessions.png)
+![Account disabling and session revocation](../screenshots/integration/lab03-21-graph-disable-user-revoke-sessions.png)
 
-![Disabled employee account](../screenshots/integration/lab04-21-entra-disabled-user.png)
+<!-- Screenshot not available: ![Disabled employee account](../screenshots/integration/lab03-21-entra-disabled-user.png) -->
 
 ### 6.9 Group Membership Removal
 
@@ -304,9 +304,9 @@ The `$ref` suffix is essential to ensure only the membership relationship is rem
 
 **Script:** [graph-remove-group-member.py](../scripts/python/graph-remove-group-member.py)
 
-![Group membership removal](../screenshots/integration/lab04-22-graph-remove-group-member.png)
+![Group membership removal](../screenshots/integration/lab03-22-graph-remove-group-member.png)
 
-![Membership removal verification](../screenshots/integration/lab04-23-entra-removed-group-membership.png)
+![Membership removal verification](../screenshots/integration/lab03-23-entra-removed-group-membership.png)
 
 ### 6.10 Directory Reporting and CSV Export
 
@@ -335,11 +335,11 @@ The generated `employee-directory.csv` is excluded from version control to prote
 
 **Script:** [graph-export-users.py](../scripts/python/graph-export-users.py)
 
-![Directory export](../screenshots/integration/lab04-24-graph-directory-export.png)
+![Directory export](../screenshots/integration/lab03-24-graph-directory-export.png)
 
-![Employee directory CSV](../screenshots/integration/lab04-25-employee-directory-csv.png)
+![Employee directory CSV](../screenshots/integration/lab03-25-employee-directory-csv.png)
 
-![API pagination](../screenshots/integration/lab04-26-graph-api-pagination.png)
+<!-- Screenshot not available: ![API pagination](../screenshots/integration/lab03-26-graph-api-pagination.png) -->
 
 ## 7. Joiner-Mover-Leaver Lifecycle
 

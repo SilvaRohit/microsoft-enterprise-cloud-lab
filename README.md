@@ -8,7 +8,7 @@ This project uses Dolibarr ERP as a real-world business application to demonstra
 
 ## Enterprise Solution Architecture
 
-![Enterprise ERP Integration and Automation Architecture](screenshots/integration/lab09-30-enterprise-erp-integration-architecture.png)
+![Enterprise ERP Integration and Automation Architecture](screenshots/integration/lab08-30-enterprise-erp-integration-architecture.png)
 
 The solution integrates Azure-hosted ERP infrastructure with centralized identity management, secure API gateways, application authentication, automated inventory monitoring and credential management.
 
@@ -30,14 +30,14 @@ The solution integrates Azure-hosted ERP infrastructure with centralized identit
 | Lab | Implementation | Status |
 |---|---|---|
 | 01 | [Microsoft Entra ID — Identity and Authentication](docs/01-identity-and-authentication.md) | Completed |
-| 03 | [App Registrations and Service Principals](docs/03-app-registrations-and-service-principals.md) | Completed |
-| 04 | [Microsoft Graph API and Employee Lifecycle Automation](docs/04-microsoft-graph-api.md) | Completed |
-| 05 | [PowerShell Administration and Automation](docs/05-powershell-automation.md) | Completed |
-| 06 | [Enterprise Application Single Sign-On](docs/06-enterprise-application-sso.md) | Completed |
-| 07 | [Azure App Service Authentication](docs/07-azure-app-service-authentication.md) | Completed |
-| 08 | [Secure ERP Integration with Azure API Management](docs/08-azure-api-management.md) | Completed |
-| 09 | [Enterprise Business Process Automation with Azure Logic Apps](docs/09-azure-logic-apps.md) | Completed |
-| 10 | [Managed Identities and Azure Key Vault](docs/10-managed-identities-and-key-vault.md) | Completed |
+| 02 | [App Registrations and Service Principals](docs/02-app-registrations-and-service-principals.md) | Completed |
+| 03 | [Microsoft Graph API and Employee Lifecycle Automation](docs/03-microsoft-graph-api.md) | Completed |
+| 04 | [PowerShell Administration and Automation](docs/04-powershell-automation.md) | Completed |
+| 05 | [Enterprise Application Single Sign-On](docs/05-enterprise-application-sso.md) | Completed |
+| 06 | [Azure App Service Authentication](docs/06-azure-app-service-authentication.md) | Completed |
+| 07 | [Secure ERP Integration with Azure API Management](docs/07-azure-api-management.md) | Completed |
+| 08 | [Enterprise Business Process Automation with Azure Logic Apps](docs/08-azure-logic-apps.md) | Completed |
+| 09 | [Managed Identities and Azure Key Vault](docs/09-managed-identities-and-key-vault.md) | Completed |
 
 ## Project Highlights
 

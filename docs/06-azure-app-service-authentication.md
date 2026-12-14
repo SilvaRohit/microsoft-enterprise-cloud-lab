@@ -1,4 +1,4 @@
-# Lab 07 — Azure App Service Authentication
+# Lab 06 — Azure App Service Authentication
 
 **Status:** Completed  
 **Platform:** Microsoft Azure and Microsoft Entra ID  
@@ -53,11 +53,11 @@ Microsoft Entra ID was configured as the identity provider for the existing Doli
 | Unauthenticated Requests | HTTP 302 Redirect |
 | Token Store | Enabled |
 
-![App Service Authentication Configuration 1](../screenshots/integration/lab07-01.1-app-service-authentication.png)
+![App Service Authentication Configuration 1](../screenshots/integration/lab06-01.1-app-service-authentication.png)
 
-![App Service Authentication Configuration 2](../screenshots/integration/lab07-01.2-app-service-authentication.png)
+![App Service Authentication Configuration 2](../screenshots/integration/lab06-01.2-app-service-authentication.png)
 
-![App Service Authentication Configuration 3](../screenshots/integration/lab07-01.3-app-service-authentication.png)
+![App Service Authentication Configuration 3](../screenshots/integration/lab06-01.3-app-service-authentication.png)
 
 ### 4.2 Application Registration
 
@@ -65,7 +65,7 @@ A dedicated application registration was created for Dolibarr ERP authentication
 
 This separates interactive application authentication from the Microsoft Graph automation application used in previous labs.
 
-![Application Registration](../screenshots/integration/lab07-02-app-registration.png)
+![Application Registration](../screenshots/integration/lab06-02-app-registration.png)
 
 ### 4.3 Administrator Consent
 
@@ -73,7 +73,7 @@ During initial authentication, the Finance test user encountered an administrato
 
 The application's requested API permissions were reviewed, and administrator consent was granted through Microsoft Entra ID.
 
-![Administrator Consent](../screenshots/integration/lab07-03-admin-consent.png)
+![Administrator Consent](../screenshots/integration/lab06-03-admin-consent.png)
 
 ### 4.4 Application Access Assignment
 
@@ -81,21 +81,21 @@ User assignment was enabled to restrict access to authorized employees.
 
 The Finance test user was assigned directly to the enterprise application, while the Procurement test user remained unassigned.
 
-![Enterprise Application Assignment Configuration](../screenshots/integration/lab07-04.1-enterprise-app-assignment.png)
+![Enterprise Application Assignment Configuration](../screenshots/integration/lab06-04.1-enterprise-app-assignment.png)
 
-![Enterprise Application User Assignment](../screenshots/integration/lab07-04.2-enterprise-app-assignment.png)
+![Enterprise Application User Assignment](../screenshots/integration/lab06-04.2-enterprise-app-assignment.png)
 
 ### 4.5 Authorized Access Validation
 
 The Finance test user successfully authenticated through Microsoft Entra ID and reached the Dolibarr ERP application.
 
-![Successful Authentication](../screenshots/integration/lab07-05-successful-authentication.png)
+![Successful Authentication](../screenshots/integration/lab06-05-successful-authentication.png)
 
 ### 4.6 Unauthorized Access Validation
 
 The unassigned Procurement test user was denied access to the enterprise application.
 
-![Unauthorized Access](../screenshots/integration/lab07-06-unauthorized-access.png)
+![Unauthorized Access](../screenshots/integration/lab06-06-unauthorized-access.png)
 
 ## 5. Authentication and Authorization
 

@@ -1,4 +1,4 @@
-# Lab 06 — Enterprise Application Single Sign-On (SSO)
+# Lab 05 — Enterprise Application Single Sign-On (SSO)
 
 **Status:** Completed  
 **Platform:** Microsoft Entra ID  
@@ -45,7 +45,7 @@ Microsoft Entra ID acts as the Identity Provider (IdP), while the SAML Toolkit a
 
 The Microsoft Entra SAML Toolkit was added from the enterprise application gallery.
 
-![Enterprise Application](../screenshots/integration/lab06-01-enterprise-application.png)
+![Enterprise Application](../screenshots/integration/lab05-01-enterprise-application.png)
 
 ### 4.2 SAML Configuration
 
@@ -61,7 +61,7 @@ SAML-based single sign-on was configured using the application-specific federati
 | Login URL | Identity Provider authentication endpoint |
 | Federation Metadata | Federation configuration and signing information |
 
-![SAML Configuration](../screenshots/integration/lab06-02-saml-configuration.png)
+![SAML Configuration](../screenshots/integration/lab05-02-saml-configuration.png)
 
 ### 4.3 User Assignment
 
@@ -69,7 +69,7 @@ The Finance test user was assigned directly to the enterprise application.
 
 Direct user assignment enables application access management without requiring premium group-based application assignment.
 
-![User Assignment](../screenshots/integration/lab06-03-user-assignment.png)
+![User Assignment](../screenshots/integration/lab05-03-user-assignment.png)
 
 ### 4.4 Service Provider Configuration
 
@@ -77,13 +77,13 @@ The SAML Toolkit was configured with Microsoft Entra federation information and 
 
 The generated application-specific federation endpoints were configured in Microsoft Entra ID to establish trust between both systems.
 
-![SAML Application Configuration](../screenshots/integration/lab06-04-saml-app.png)
+![SAML Application Configuration](../screenshots/integration/lab05-04-saml-app.png)
 
 ### 4.5 SSO Validation
 
 The assigned test user successfully authenticated through Microsoft Entra ID and accessed the SAML application.
 
-![Successful SSO](../screenshots/integration/lab06-05-successful-sso.png)
+![Successful SSO](../screenshots/integration/lab05-05-successful-sso.png)
 
 ## 5. Authentication Protocol Comparison
 
