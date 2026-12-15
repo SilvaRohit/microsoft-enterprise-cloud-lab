@@ -8,7 +8,7 @@ This project uses Dolibarr ERP as a real-world business application to demonstra
 
 ## Enterprise Solution Architecture
 
-![Enterprise ERP Integration and Automation Architecture](screenshots/integration/lab08-30-enterprise-erp-integration-architecture.png)
+![Enterprise ERP Integration Architecture](../screenshots/integration/lab09-27-enterprise-erp-integration-architecture.png)
 
 The solution integrates Azure-hosted ERP infrastructure with centralized identity management, secure API gateways, application authentication, automated inventory monitoring and credential management.
 

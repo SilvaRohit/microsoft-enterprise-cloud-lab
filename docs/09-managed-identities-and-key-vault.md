@@ -23,9 +23,9 @@ This lab extends the previous API Management and Logic Apps implementations by r
 
 The architecture integrates Azure Key Vault with existing ERP applications, API gateways, automation workflows, and external integration scripts.
 
-<!-- Final enterprise architecture diagram
+Final enterprise architecture diagram
 ![Enterprise ERP Integration Architecture](../screenshots/integration/lab09-27-enterprise-erp-integration-architecture.png)
--->
+
 
 ### Logical Architecture
 
